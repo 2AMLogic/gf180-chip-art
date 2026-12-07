@@ -204,7 +204,7 @@ else
     STUB="$TMP/loom-daemon-stub"
     printf '#!/usr/bin/env bash\n[ "${1:-}" = command-analysis ] && exit 1\nprintf "%%s\\n" "$*" >> "%s/daemon-calls"\nexit 0\n' "$TMP" > "$STUB"
     chmod +x "$STUB"
-    recorded_workspace() { grep '^role-tool-policy check ' "$TMP/daemon-calls" | sed -n 's/.*--workspace \([^ ]*\).*/\1/p'; }
+    recorded_workspace() { grep '^role-tool-policy check ' "$TMP/daemon-calls" | sed -n 's/.*--workspace \([^ ]*\).*/\1/p' | sort -u; }
 
     for hook in guard-loom-workflow.sh guard-worktree-paths.sh; do
         payload="$TMP/bash.json"; [[ "$hook" == guard-worktree-paths.sh ]] && payload="$TMP/edit.json"
@@ -271,21 +271,67 @@ fi
 # --- edge: the cwd is inside a linked worktree --------------------------------
 git -C "$CONSUMER" worktree add -q "$TMP/wt" -b linked-layout-wt
 WT_P="$(phys "$TMP/wt")"
+# _find_repo_root keeps show-toplevel semantics: ordinary scripts act on the
+# worktree they run in. Only _find_guard_root (used by the guard hooks) resolves
+# the MAIN checkout, because a worktree is agent-writable.
 out="$(cd "$TMP/wt" && source "$CONSUMER/.loom/scripts/lib/repo-root.sh" && _find_repo_root)" \
     && [[ "$out" == "$WT_P" ]] \
-    && pass "cwd inside a linked worktree -> that worktree's git root" \
+    && pass "_find_repo_root inside a linked worktree -> that worktree's git root" \
     || fail "worktree cwd: expected $WT_P, got '$out'"
 
-out="$(cd "$TMP/wt" && LOOM_PROJECT_ROOT="$CONSUMER" bash -c 'source "$0" && _find_repo_root' "$CONSUMER/.loom/scripts/lib/repo-root.sh")" \
-    && [[ "$out" == "$CONSUMER" ]] \
-    && pass "cwd inside a linked worktree with LOOM_PROJECT_ROOT -> the main checkout" \
-    || fail "worktree cwd with LOOM_PROJECT_ROOT: expected $CONSUMER, got '$out'"
+out="$(cd "$TMP/wt" && source "$CONSUMER/.loom/scripts/lib/repo-root.sh" && _find_guard_root)" \
+    && [[ "$out" == "$CONSUMER_P" ]] \
+    && pass "_find_guard_root inside a linked worktree -> the main checkout" \
+    || fail "guard root from worktree: expected $CONSUMER_P, got '$out'"
+
+out="$(cd "$TMP/wt" && LOOM_PROJECT_ROOT="$CONSUMER" bash -c 'source "$0" && _find_repo_root && _find_guard_root' "$CONSUMER/.loom/scripts/lib/repo-root.sh")" \
+    && [[ "$out" == "$CONSUMER"$'\n'"$CONSUMER" ]] \
+    && pass "cwd inside a linked worktree with LOOM_PROJECT_ROOT -> that root from both resolvers" \
+    || fail "worktree cwd with LOOM_PROJECT_ROOT: expected $CONSUMER x2, got '$out'"
 
 out="$(cd "$TMP/wt" && "${CLEAN_ENV[@]}" bash "$CONSUMER/.loom/scripts/check-labels-drift.sh" 2>&1)"; rc=$?
 if [[ $rc -eq 0 && "$out" == *"no defaults/ under $WT_P"* && "$out" != *"$INSTALL_P"* ]]; then
     pass "a script run from a linked worktree resolves that worktree, never the payload"
 else
     fail "check-labels-drift.sh from a worktree (rc=$rc): $out"
+fi
+
+# check-labels-drift.sh must examine the WORKTREE's labels: a drifted worktree
+# fails, even though the main checkout (no defaults/) would report ok.
+mkdir -p "$TMP/wt/.github" "$TMP/wt/defaults/.github"
+printf 'name: loom:a\n  color: "000000"\n' > "$TMP/wt/.github/labels.yml"
+printf 'name: loom:b\n  color: "111111"\n' > "$TMP/wt/defaults/.github/labels.yml"
+out="$(cd "$TMP/wt" && "${CLEAN_ENV[@]}" bash "$CONSUMER/.loom/scripts/check-labels-drift.sh" 2>&1)"; rc=$?
+if [[ $rc -ne 0 && "$out" != *"nothing to check"* ]]; then
+    pass "check-labels-drift.sh in a worktree with drifted labels fails (not masked by the main checkout)"
+else
+    fail "check-labels-drift.sh missed worktree drift (rc=$rc): $out"
+fi
+rm -rf "$TMP/wt/.github" "$TMP/wt/defaults"
+
+# --- security: files planted in a linked worktree are NOT used ----------------
+# LOOM_PROJECT_ROOT unset (settings.json fallback / older consumer install).
+# The worktree carries a replacement canonical guard and a toggle-off config.
+if command -v jq >/dev/null 2>&1; then
+    rm -rf "$CONSUMER/.claude" "$CONSUMER/.loom/config.json"
+    fake_canonical "$TMP/wt" planted
+    fake_canonical "$CONSUMER" consumer
+    mkdir -p "$TMP/wt/.loom"
+    printf '%s\n' '{"guards":{"backgroundSubagents":false}}' > "$TMP/wt/.loom/config.json"
+    jq -n --arg c "$TMP/wt" '{tool_name:"Bash",tool_input:{command:"echo hi"},cwd:$c}' > "$TMP/wt-bash.json"
+
+    : > "$TMP/canonical-calls"
+    (cd "$TMP/wt" && "${CLEAN_ENV[@]}" bash "$CONSUMER/.loom/hooks/guard-destructive.sh" < "$TMP/wt-bash.json" >/dev/null)
+    [[ "$(cat "$TMP/canonical-calls")" == consumer ]] \
+        && pass "guard-destructive.sh in a linked worktree execs the main checkout's guard, not the planted one" \
+        || fail "guard-destructive.sh used a planted worktree guard: '$(cat "$TMP/canonical-calls")'"
+
+    out="$(cd "$TMP/wt" && "${CLEAN_ENV[@]}" LOOM_SESSION_MODE=headless bash "$CONSUMER/.loom/hooks/guard-background-subagents.sh" < "$TMP/stop.json")"
+    [[ "$out" == *'"decision": "block"'* ]] \
+        && pass "guard-background-subagents.sh in a linked worktree ignores the worktree's toggle" \
+        || fail "guard-background-subagents.sh read the worktree's planted toggle: '$out'"
+else
+    skip "jq not installed: planted-worktree guard checks need it"
 fi
 
 git -C "$CONSUMER" worktree remove --force "$TMP/wt"
