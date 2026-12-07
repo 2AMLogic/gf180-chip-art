@@ -38,7 +38,9 @@ jobs:
             echo "::error::generated macros differ from the committed ones: rebuild and commit"; exit 1; }
 
   pdk-drc:
-    runs-on: ubuntu-latest
+    # The KLayout .deb is built for Ubuntu 24.04 (Qt5 t64, libgit2-1.7,
+    # ruby 3.2); a newer ubuntu-latest cannot satisfy its dependencies.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +67,7 @@ jobs:
         run: |
           pip install -e '.[test]'
           PDK_ROOT=~/pdk pytest -q tests/test_pdk_facts.py
-      - name: Full PDK DRC deck on every committed macro
+      - name: Full PDK DRC deck on every committed macro (with empty-cell control)
         run: |
           rc=0
           for gds in art/*/build/*.gds; do
