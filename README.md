@@ -37,7 +37,11 @@ logo at 140 and 200 µm square, and the swatch, 296.8 × 248.8 µm
 `klt drc --deck gf180mcu`, but that curated deck does not model slotting,
 wide-metal spacing or the top-metal rules. The stage above moves up only once
 CI's run of the PDK's own KLayout runset is green on all of them and the result is
-recorded. The cells are floating metal with no nets, so LVS has nothing to
+recorded. That run compares each macro with an empty cell of the same
+outline. On any lone macro the empty cell trips nine whole-die fill and
+coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4, MT.3, PL.8), which the die's
+fill meets. A finding counts against the artwork only when it goes beyond
+the control's. The cells are floating metal with no nets, so LVS has nothing to
 compare.
 
 **What is not here yet, on purpose:**
@@ -186,7 +190,7 @@ using gf180mcu, not just this repo.
 
 | Parameter | Target | Stretch |
 |---|---|---|
-| PDK DRC, every committed macro (KLayout runset, variant D) | 0 violations | |
+| PDK DRC, every committed macro (KLayout runset, variant D) | 0 findings beyond an empty cell of the same outline | |
 | Legaliser removals, committed artwork and randomized mixtures | 0 polygons | |
 | Rebuild reproducibility (GDS, LEF, .v, .lib) | byte-identical | |
 | Layers used | Metal1–Metal5 drawn, 0/0 boundary, 152/5 PMNDMY; no vias, no nets | front-end layers with full DRC coverage |
