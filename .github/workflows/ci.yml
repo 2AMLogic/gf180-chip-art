@@ -67,7 +67,7 @@ jobs:
         run: |
           pip install -e '.[test]'
           PDK_ROOT=~/pdk pytest -q tests/test_pdk_facts.py
-      - name: Full PDK DRC deck on every committed macro
+      - name: Full PDK DRC deck on every committed macro (with empty-cell control)
         run: |
           rc=0
           for gds in art/*/build/*.gds; do
