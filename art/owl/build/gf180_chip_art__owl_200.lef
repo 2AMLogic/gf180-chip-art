@@ -2,9 +2,9 @@ VERSION 5.7 ;
   NOWIREEXTENSIONATPIN ON ;
   DIVIDERCHAR "/" ;
   BUSBITCHARS "[]" ;
-MACRO gf180_chip_art__owl
+MACRO gf180_chip_art__owl_200
   CLASS BLOCK ;
-  FOREIGN gf180_chip_art__owl ;
+  FOREIGN gf180_chip_art__owl_200 ;
   ORIGIN 0.000 0.000 ;
   SIZE 200.000 BY 200.000 ;
   OBS
@@ -19,5 +19,5 @@ MACRO gf180_chip_art__owl
       LAYER Metal5 ;
         RECT 0.000 0.000 200.000 200.000 ;
   END
-END gf180_chip_art__owl
+END gf180_chip_art__owl_200
 END LIBRARY

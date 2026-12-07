@@ -19,8 +19,16 @@
 name: owl
 image: source/owl.png
 cell: gf180_chip_art__owl
-size_um: [200, 200]  # a 200 um square macro; the owl is fitted and centred
 pixel_um: 0.5
+# One macro per size; the owl is fitted and centred in each square.
+#   140: fits a die corner. The PDK corner cell (gf180mcu_fd_io__cor) leaves
+#        a ~144 um square free at the die corner, which is why the template's
+#        own logo is 143.25 um.
+#   200, 300: for the core, if area remains at the freeze.
+variants:
+  "140": {size_um: [140, 140], pixel_um: 0.4}
+  "200": {size_um: [200, 200]}
+  "300": {size_um: [300, 300]}
 crop: auto
 threshold: 0.12
 margin_um: 2.0

@@ -202,7 +202,7 @@ class View:
     elevation: float = 60.0
     azimuth: float = 0.0
     ring: bool = False
-    na: float = 0.15
+    na: float = 0.05  # a macro lens or stereo microscope; 0.15+ washes grating colour out
     exposure: float = 1.0
 
     def label(self):
@@ -295,18 +295,32 @@ def recipe_rgb(recipe, view: View | None = None, stack: Stack | None = None):
 
 # -- grating design ----------------------------------------------------------
 def dominant_wavelength(rgb) -> float:
-    """Spectral wavelength (nm) whose chromaticity is closest in hue to an
-    sRGB colour: the colour a grating should send to the camera."""
-    lab = srgb_to_lab(np.asarray(rgb, dtype=float))
-    best, best_d = 550.0, np.inf
-    for lam in np.arange(400.0, 701.0, 1.0):
-        xyz = _cmf_at(lam)
-        c = srgb_to_lab(xyz_to_srgb(xyz / max(xyz[1], 1e-9) * 0.5))
-        dh = math.atan2(c[2], c[1]) - math.atan2(lab[2], lab[1])
-        dh = abs((dh + math.pi) % (2 * math.pi) - math.pi)
-        if dh < best_d:
-            best, best_d = lam, dh
-    return best
+    """Dominant wavelength (nm) of an sRGB colour: where the ray from the
+    D65 white point through the colour's CIE xy chromaticity meets the
+    spectral locus. Non-spectral purples, which have none, map to the nearer
+    end of the visible band (violet or red)."""
+    rgb = np.asarray(rgb, dtype=float)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    xyz = np.linalg.inv(_M) @ lin
+    if xyz.sum() <= 0:
+        return 550.0
+    x, y = xyz[0] / xyz.sum(), xyz[1] / xyz.sum()
+    wx, wy = 0.3127, 0.3290
+    ang = math.atan2(y - wy, x - wx)
+    # The analytic CMF fit's tails fold back past ~660 nm (x falls again),
+    # while the true locus has already converged to one point there: search
+    # only where the fit is faithful.
+    lams = np.arange(400.0, 661.0, 1.0)
+    loc = cmf(lams)
+    lx, ly = loc[:, 0] / loc.sum(1), loc[:, 1] / loc.sum(1)
+    angs = np.arctan2(ly - wy, lx - wx)
+    d = np.abs((angs - ang + np.pi) % (2 * np.pi) - np.pi)
+    best = int(np.argmin(d))
+    # A purple's ray points into the line of purples, away from every
+    # spectral direction by a wide margin: choose the nearer band end.
+    if d[best] > math.radians(20):
+        return 400.0 if d[0] < d[-1] else 660.0
+    return float(lams[best])
 
 
 def _cmf_at(lam):

@@ -44,3 +44,11 @@ def test_reflectance_physical():
     for top in [None, "Metal1", "Metal3", "Metal5"]:
         r = optics.Stack().spectrum(top)
         assert (r >= 0).all() and (r <= 1).all()
+
+
+def test_dominant_wavelength_orders_a_rainbow():
+    hexes = ["4000ff", "0060ff", "00c8ff", "00ffa0", "60ff00", "ffe000", "ff8000", "ff1000"]
+    lams = [optics.dominant_wavelength(np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255)
+            for h in hexes]
+    assert lams == sorted(lams), lams
+    assert 585 <= lams[-2] <= 600  # orange is not mistaken for deep red

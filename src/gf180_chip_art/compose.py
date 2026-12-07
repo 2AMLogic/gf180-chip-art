@@ -131,11 +131,36 @@ class ArtSpec:
     passivation: tuple[float, float] = (500.0, 600.0)
     cell: str = ""
     size_um: tuple[float, float] | None = None  # fixed macro size; art is fitted and centred
+    resample: str = "lanczos"  # "nearest" for key-colour images, where blends must not appear
     tuning: list = field(default_factory=list)
 
     @staticmethod
-    def load(path: Path) -> "ArtSpec":
+    def load_all(path: Path) -> list["ArtSpec"]:
+        """Every build a spec file asks for: the spec itself, or one per entry
+        of its ``variants`` map (name -> overrides such as ``size_um`` and
+        ``pixel_um``). Each variant's cell is ``<cell>_<name>``."""
         raw = yaml.safe_load(Path(path).read_text())
+        variants = raw.pop("variants", None)
+        if not variants:
+            return [ArtSpec._from(raw, path)]
+        base_cell = raw.get("cell", f"gf180_chip_art__{raw['name']}")
+        out = []
+        for vname, over in variants.items():
+            r = dict(raw)
+            r.update(over or {})
+            r["cell"] = f"{base_cell}_{vname}"
+            out.append(ArtSpec._from(r, path))
+        return out
+
+    @staticmethod
+    def load(path: Path) -> "ArtSpec":
+        specs = ArtSpec.load_all(path)
+        if len(specs) != 1:
+            raise ValueError(f"{path} has {len(specs)} variants; use load_all")
+        return specs[0]
+
+    @staticmethod
+    def _from(raw: dict, path: Path) -> "ArtSpec":
         base = Path(path).parent
         views = [optics.View(**v) for v in raw.get("views", [{"mode": "brightfield"}])]
         design = next((v for v in views if v.mode == "oblique" and not v.ring), None)
@@ -162,7 +187,8 @@ class ArtSpec:
             margin_um=float(raw.get("margin_um", 2.0)), inks=inks, views=views,
             passivation=tuple(raw.get("passivation", (500.0, 600.0))),
             cell=raw.get("cell", f"gf180_chip_art__{raw['name']}"), tuning=tuning,
-            size_um=tuple(float(v) for v in raw["size_um"]) if "size_um" in raw else None)
+            size_um=tuple(float(v) for v in raw["size_um"]) if "size_um" in raw else None,
+            resample=raw.get("resample", "lanczos"))
 
 
 def load_pixels(spec: ArtSpec) -> np.ndarray:
@@ -188,7 +214,8 @@ def load_pixels(spec: ArtSpec) -> np.ndarray:
     else:
         px_w = max(1, int(round(spec.width_um / pix)))
         px_h = max(1, int(round(h * px_w / w)))
-    im = Image.fromarray((a * 255).astype(np.uint8)).resize((px_w, px_h), Image.LANCZOS)
+    filt = {"lanczos": Image.LANCZOS, "nearest": Image.NEAREST}[spec.resample]
+    im = Image.fromarray((a * 255).astype(np.uint8)).resize((px_w, px_h), filt)
     return np.asarray(im, dtype=float) / 255.0
 
 
