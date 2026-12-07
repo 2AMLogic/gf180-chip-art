@@ -1,0 +1,23 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO gf180_chip_art__swatch
+  CLASS BLOCK ;
+  FOREIGN gf180_chip_art__swatch ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 296.800 BY 248.800 ;
+  OBS
+      LAYER Metal1 ;
+        RECT 0.000 0.000 296.800 248.800 ;
+      LAYER Metal2 ;
+        RECT 0.000 0.000 296.800 248.800 ;
+      LAYER Metal3 ;
+        RECT 0.000 0.000 296.800 248.800 ;
+      LAYER Metal4 ;
+        RECT 0.000 0.000 296.800 248.800 ;
+      LAYER Metal5 ;
+        RECT 0.000 0.000 296.800 248.800 ;
+  END
+END gf180_chip_art__swatch
+END LIBRARY

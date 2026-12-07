@@ -1,0 +1,4 @@
+library (gf180_chip_art__swatch) {
+  cell (gf180_chip_art__swatch) {
+  }
+}

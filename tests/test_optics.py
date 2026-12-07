@@ -1,0 +1,46 @@
+import math
+
+import numpy as np
+import pytest
+
+from gf180_chip_art import optics, pdk
+from gf180_chip_art.patterns import Grating, Recipe, Solid
+
+OBLIQUE = optics.View(mode="oblique", elevation=60, azimuth=0)
+
+
+@pytest.mark.parametrize("hexcol,lo,hi", [("#2ee8f3", 480, 505), ("#efa242", 570, 595),
+                                          ("#ff3020", 600, 640), ("#3050ff", 440, 480)])
+def test_dominant_wavelength(hexcol, lo, hi):
+    rgb = np.array([int(hexcol[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    assert lo <= optics.dominant_wavelength(rgb) <= hi
+
+
+def test_tuned_pitch_obeys_grating_equation():
+    rgb = np.array([0.18, 0.91, 0.95])
+    t = optics.tune_grating(rgb, "Metal1", 90, OBLIQUE)
+    lam = t.pitch_um * 1000 * math.sin(math.radians(60)) / t.order
+    assert abs(lam - t.wavelength_nm) < 2
+    # Top metal cannot reach it in first order, so it must go to a higher one.
+    t5 = optics.tune_grating(rgb, "Metal5", 90, OBLIQUE)
+    assert t5.order >= 2
+    assert t5.pitch_um >= pdk.layer("Metal5").min_width + pdk.layer("Metal5").min_space
+
+
+def test_grating_parallel_to_light_is_refused():
+    with pytest.raises(ValueError):
+        optics.tune_grating(np.array([0.2, 0.9, 0.9]), "Metal1", 0, OBLIQUE)
+
+
+def test_oblique_light_darkens_flat_metal_and_lights_gratings():
+    flat = optics.recipe_spectrum(Recipe.of({"Metal5": Solid()}), OBLIQUE, optics.Stack())
+    grat = optics.recipe_spectrum(Recipe.of({"Metal1": Grating(0.566, 90)}), OBLIQUE, optics.Stack())
+    assert flat.max() == 0
+    peak = optics.WL[grat.argmax()]
+    assert abs(peak - 566 * math.sin(math.radians(60))) < 10
+
+
+def test_reflectance_physical():
+    for top in [None, "Metal1", "Metal3", "Metal5"]:
+        r = optics.Stack().spectrum(top)
+        assert (r >= 0).all() and (r <= 1).all()

@@ -1,0 +1,183 @@
+# gf180-chip-art
+
+Multi-layer chip artwork on the [gf180mcu](https://github.com/google/gf180mcu-pdk)
+open PDK, designed by AI agents driving
+[klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
+flow.
+
+It turns an image into a DRC-clean hard macro for a die, choosing for every
+pixel among the three ways metal on a chip makes colour: **thin-film
+interference** (which layer reflects, under how much glass), **halftones**
+(how much of it), and **diffraction gratings** (lines near the wavelength of
+light, whose colour depends on their pitch and on where the light comes
+from). Strategies mix freely, pixel by pixel and layer by layer.
+
+## Status
+
+```
+Area (measured, post-layout): not yet measured
+Design stage: spec
+```
+
+<!-- The two fields above are a fixed-location summary a chip-level
+     integrator reads without parsing the prose below, so the keys, their
+     spelling, and their order do not change.
+
+     Area (measured, post-layout): the as-built area of a DRC-clean,
+     LVS-matched layout, as a number with units, taken from this repo's own
+     committed measurement. Never a target, a plan, or an estimate.
+
+     Design stage: exactly one token, from this ladder, in order —
+     spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
+     — describing what this repo has produced and recorded evidence for. -->
+
+Generated so far: the owl macro, 200 × 200 µm, and the swatch,
+296.8 × 248.8 µm (`art/*/build/*.json`). Both are clean under
+`klt drc --deck gf180mcu`, but that curated deck does not model slotting,
+wide-metal spacing or the top-metal rules. The stage above moves up only once
+CI's run of the PDK's own KLayout runset is green on both and the result is
+recorded. The cells are floating metal with no nets, so LVS has nothing to
+compare.
+
+**What is not here yet, on purpose:**
+
+- **Nothing has been seen on silicon.** Every colour in this README is the
+  optics model's prediction. The passivation stack over the top metal is not
+  published for this process, so bright-field colours especially are
+  guesses. The swatch exists to replace them with photographs.
+- **Front-end layers** (poly, active, silicide block) would add colours the
+  back end cannot make. They need implant, well and density handling and
+  their own DRC coverage first.
+- **Gratings at any angle.** The PDK allows only 0, 45, 90 and 135 degree
+  edges, so a grating can face only four ways. Staircase approximations of
+  other angles are a roadmap item.
+
+## How it works
+
+```
+image ──► inks (nearest colour, CIE Lab) ──► a recipe per pixel
+                                              │  layer → solid | halftone | grating | posts
+                                              ▼
+                     pixel-level cleanup (rank, gutter, close notches, break corner-kisses)
+                                              ▼
+       whole-feature rendering (dots/holes fully inside, gratings as full-width segments)
+                                              ▼
+            slotting (MSLOT.1) ► deck-equivalent checks ► GDS + LEF + .v + .lib + previews
+```
+
+- **Patterns** (`patterns.py`) are anchored to the global origin, so the same
+  pattern in neighbouring pixels continues seamlessly. Every vertex lands on
+  the 5 nm grid, every edge is at a legal angle, and diagonal gratings get
+  square ends, so no acute corner reaches the region edge.
+- **The legaliser** (`legalize.py`) works on pixel masks before anything
+  becomes geometry. Pixels must be at least as large as the layer's width and
+  space rules (it refuses otherwise). On each layer, patterns are ranked
+  (solid, then halftone sheets, gratings, dots). A lower-ranked pattern
+  leaves a wide-metal-spacing gutter wherever it meets a higher-ranked one.
+  Diagonal corner-kisses are broken, and one-pixel notches in solids are
+  closed. Each pattern then draws only whole features inside its pixels. A
+  final pass checks width, space, wide-metal space, area, grid and angle the
+  way the PDK deck does. It would remove anything left over and report it,
+  but for committed artwork and for the randomized stress tests that count
+  is zero.
+- **The optics model** (`optics.py`) gives bright field (a transfer-matrix
+  thin-film stack over each reflector, averaged over thickness variation)
+  and oblique / dark-field light (grating equation with per-order binary
+  efficiency). **Colour-tuned gratings** take a colour instead of a pitch.
+  The library finds the colour's dominant wavelength and solves
+  `m·λ = p·sin θ·|cos(φ − ψ)|` for the spec's design view. It picks the
+  lowest order the layer can draw and reports any other order that would
+  also land in the visible band.
+- **`auto` inks** choose, for every pixel separately, whichever catalogue
+  recipe the model predicts is closest to that pixel's colour under a given
+  view.
+
+## The owl
+
+`art/owl` is the Two AM Logic mark, built as a dual image. In bright field
+it is pale metal on the grey field. Under light from 60° along +x, the flat
+metal goes dark and the owl lights up in neon. The strokes are first-order
+Metal1 gratings, tuned to cyan (0.566 µm), orange (0.673 µm) and red
+(0.703 µm). The glow is a Metal2 dot lattice tuned to the same colours in
+the second order, so it is dimmer than the stroke, with coverage that follows
+the image's brightness, so it fades outward. With the light turned to +y the
+strokes vanish and only the glow remains.
+
+| bright field | oblique 60°, light along +x | oblique 60°, light along +y |
+|---|---|---|
+| ![](art/owl/build/gf180_chip_art__owl.preview-0.png) | ![](art/owl/build/gf180_chip_art__owl.preview-1.png) | ![](art/owl/build/gf180_chip_art__owl.preview-2.png) |
+
+These are model predictions, auto-exposed for the oblique views (the gain is
+in the build JSON). The owl is **not** under this repository's Apache
+licence: see [`art/owl/NOTICE`](art/owl/NOTICE).
+
+## The calibration swatch
+
+`art/swatch` holds one tile per catalogue recipe: every metal as an
+interference tone, Metal5 halftones over each tone, line gratings on Metal1
+and Metal5 at four orientations across the visible band, 2-D post lattices,
+and gratings over tones. The tile key is in the build JSON. Photographed on a
+real die under each view, it turns the model's guesses into measured colours
+per recipe.
+
+## Use
+
+```sh
+pip install -e '.[test]'
+chip-art build art/owl/owl.yaml     # -> art/owl/build/
+chip-art swatch -o art/swatch/build
+chip-art catalogue                  # every recipe the swatch measures
+pytest -q
+```
+
+A spec is a short YAML file: see the docstring of `compose.py` and
+[`art/owl/owl.yaml`](art/owl/owl.yaml). To put a macro on a die, add its
+GDS, LEF, Verilog and Liberty as a LibreLane macro, as the wafer.space
+template does for its logo. The macro carries PMNDMY (152/5) over its
+whole area, so the flow's dummy fill stays out of it.
+
+## Built agent-native
+
+Every specification, decision record, testbench, and line of documentation in
+this repo is produced by AI agents working from a ratified spec and an
+append-only evidence trail — not human-authored work that agents merely
+assisted with. Verification is the product: every claim traces to a recorded
+result. Where the agents hit friction with the open-source tooling — most often
+[klayout-tools](https://github.com/2AMLogic/klayout-tools) — that friction gets
+filed as a public issue against the tool itself, so the fix benefits everyone
+using gf180mcu, not just this repo.
+
+## Target specification (DRAFT — engineering to ratify, see issue #1)
+
+| Parameter | Target | Stretch |
+|---|---|---|
+| PDK DRC, every committed macro (KLayout runset, variant D) | 0 violations | |
+| Legaliser removals, committed artwork and randomized mixtures | 0 polygons | |
+| Rebuild reproducibility (GDS, LEF, .v, .lib) | byte-identical | |
+| Layers used | Metal1–Metal5 drawn, 0/0 boundary, 152/5 PMNDMY; no vias, no nets | front-end layers with full DRC coverage |
+| Owl macro area | 200 × 200 µm (0.04 mm²) | ≤ 0.025 mm² |
+| Distinct colours under one oblique view, measured on silicon | — | ≥ 6 |
+| Predicted vs measured hue, swatch gratings | — | within 15 nm dominant wavelength |
+
+Issue #1 takes this target spec through review. A separate EE reviewer and a
+separate market reviewer, neither the author of the PR or of the design, read centrally pinned
+instructions and record their reviews against the PR's current head; the
+operator then ratifies, and the `2am/ratification` status turns green. The
+review instructions are not stored in this repo, and a new push to the PR
+starts the reviews over.
+
+## Repo layout
+
+```
+src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, builder, CLI
+art/                 artwork specs and their committed macros (art/owl is not Apache: see NOTICE)
+scripts/             PDK DRC runner used by CI
+tools/               (pointer only: the generator is in src/)
+tests/               legality stress tests, optics, PDK fact checks
+layout/ spec/        klt toolchain pin; ratified spec and decision records
+```
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE) — except `art/owl/`, which is a
+Two AM Logic mark under its own [NOTICE](art/owl/NOTICE).

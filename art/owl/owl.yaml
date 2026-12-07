@@ -1,0 +1,56 @@
+# The 2AM Logic owl, as a dual-image die mark.
+#
+# Under a normal (bright-field) microscope the owl reads as pale metal on the
+# grey field. Under light from 60 degrees off the normal along +x the flat
+# metal goes dark and the owl lights up in its own neon colours:
+#
+# * every stroke is a Metal1 line grating whose pitch is solved for its
+#   colour in the first diffraction order (Metal1 is the only layer fine
+#   enough: cyan needs 0.57 um);
+# * the glow around each stroke is a Metal2 dot lattice, tuned to the same
+#   colour in the second order, so it is dimmer than the stroke, and whose
+#   coverage follows the source image's brightness, so it fades outward.
+#
+# Turn the light to +y and the strokes vanish (their lines run along y)
+# while the square-lattice glow stays: a third image for free.
+#
+# The owl image and the layout generated from it are a Two AM Logic mark,
+# not covered by this repository's Apache licence: see NOTICE in this folder.
+name: owl
+image: source/owl.png
+cell: gf180_chip_art__owl
+size_um: [200, 200]  # a 200 um square macro; the owl is fitted and centred
+pixel_um: 0.5
+crop: auto
+threshold: 0.12
+margin_um: 2.0
+
+views:
+  - {mode: brightfield}
+  - {mode: oblique, elevation: 60, azimuth: 0}
+  - {mode: oblique, elevation: 60, azimuth: 90}
+
+inks:
+  - name: cyan
+    match: ["#2ee8f3", "#5af0ff", "#288ca2"]
+    layers:
+      Metal1: {grating: {colour: "#2ee8f3", angle: 90, duty: 0.5}}
+  - name: orange
+    match: ["#efa242", "#ffc060", "#d07a2a"]
+    layers:
+      Metal1: {grating: {colour: "#efa242", angle: 90, duty: 0.5}}
+  - name: eyes
+    match: ["#ff5a3c", "#ff3a28", "#e04030"]
+    layers:
+      Metal1: {grating: {colour: "#ff4a30", angle: 90, duty: 0.5}}
+  - name: cyan-glow
+    match: ["#275e6c", "#203a45"]
+    layers:
+      Metal2: {halftone: luma, levels: 5, range: [0.10, 0.45], cell: {colour: "#2ee8f3", order: 2}}
+  - name: orange-glow
+    match: ["#843e1c", "#5a3018"]
+    layers:
+      Metal2: {halftone: luma, levels: 5, range: [0.10, 0.45], cell: {colour: "#efa242", order: 2}}
+  - name: background
+    match: ["#1a1c23", "#25272c", "#101216"]
+    layers: {}
