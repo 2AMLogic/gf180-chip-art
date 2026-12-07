@@ -31,11 +31,12 @@ Design stage: spec
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
      — describing what this repo has produced and recorded evidence for. -->
 
-Generated so far: the owl macro, 200 × 200 µm, and the swatch,
-296.8 × 248.8 µm (`art/*/build/*.json`). Both are clean under
+Generated so far: the owl at 140, 200 and 300 µm square, the wafer.space
+logo at 140 and 200 µm square, and the swatch, 296.8 × 248.8 µm
+(`art/*/build/*.json`). All are clean under
 `klt drc --deck gf180mcu`, but that curated deck does not model slotting,
 wide-metal spacing or the top-metal rules. The stage above moves up only once
-CI's run of the PDK's own KLayout runset is green on both and the result is
+CI's run of the PDK's own KLayout runset is green on all of them and the result is
 recorded. The cells are floating metal with no nets, so LVS has nothing to
 compare.
 
@@ -83,7 +84,9 @@ image ──► inks (nearest colour, CIE Lab) ──► a recipe per pixel
 - **The optics model** (`optics.py`) gives bright field (a transfer-matrix
   thin-film stack over each reflector, averaged over thickness variation)
   and oblique / dark-field light (grating equation with per-order binary
-  efficiency). **Colour-tuned gratings** take a colour instead of a pitch.
+  efficiency). Oblique views default to a 0.05 NA camera (a macro lens or
+  stereo microscope); a wider aperture accepts a wider band from each
+  grating and washes its colour toward white. **Colour-tuned gratings** take a colour instead of a pitch.
   The library finds the colour's dominant wavelength and solves
   `m·λ = p·sin θ·|cos(φ − ψ)|` for the spec's design view. It picks the
   lowest order the layer can draw and reports any other order that would
@@ -105,11 +108,43 @@ strokes vanish and only the glow remains.
 
 | bright field | oblique 60°, light along +x | oblique 60°, light along +y |
 |---|---|---|
-| ![](art/owl/build/gf180_chip_art__owl.preview-0.png) | ![](art/owl/build/gf180_chip_art__owl.preview-1.png) | ![](art/owl/build/gf180_chip_art__owl.preview-2.png) |
+| ![](art/owl/build/gf180_chip_art__owl_200.preview-0.png) | ![](art/owl/build/gf180_chip_art__owl_200.preview-1.png) | ![](art/owl/build/gf180_chip_art__owl_200.preview-2.png) |
 
 These are model predictions, auto-exposed for the oblique views (the gain is
 in the build JSON). The owl is **not** under this repository's Apache
 licence: see [`art/owl/NOTICE`](art/owl/NOTICE).
+
+It comes in three sizes. **140 µm** fits a die corner: the PDK's corner
+cell (`gf180mcu_fd_io__cor`) leaves a square of about 144 µm free at the die
+corner on every drawn layer, which is why the template's own logo is
+143.25 µm. **200 and 300 µm** are for the core, if area remains.
+
+## The wafer.space logo
+
+`art/wafer_space` reworks the template's black-and-white die logo.
+[`make_source.py`](art/wafer_space/make_source.py) segments the template
+image into parts and paints each a key colour. It finds the rocket and its
+porthole, fits a circle to the planet to separate the ring from the orbit
+the drawing joins it to, and gives each wafer tile the hue of the white die
+it surrounds. The spec then gives every part its own strategy:
+
+- **The wafer is a spectrum.** Each of the nine tiles is a Metal1 grating
+  tuned to its own wavelength, 445 to 610 nm, so under oblique light the
+  wafer reads violet to red. The dies inside the tiles are solid Metal5,
+  mirror-bright under a normal microscope.
+- The rocket is orange-red, the ring blue and the orbit gold, each a tuned
+  Metal1 grating. The porthole is a Metal5 mirror.
+- **The planet glows:** a Metal2 dot lattice tuned to the ring's blue in the
+  second order, with coverage following a radial fade.
+- **The stars are 2-D post lattices,** so they light from +x and +y alike.
+
+| bright field | oblique 60°, light along +x | oblique 60°, light along +y |
+|---|---|---|
+| ![](art/wafer_space/build/gf180_chip_art__wafer_space_200.preview-0.png) | ![](art/wafer_space/build/gf180_chip_art__wafer_space_200.preview-1.png) | ![](art/wafer_space/build/gf180_chip_art__wafer_space_200.preview-2.png) |
+
+The 140 µm version is a drop-in for the template's 143.25 µm logo corner.
+The wafer.space name and logo are wafer.space's marks: see
+[`art/wafer_space/NOTICE`](art/wafer_space/NOTICE).
 
 ## The calibration swatch
 
@@ -155,7 +190,7 @@ using gf180mcu, not just this repo.
 | Legaliser removals, committed artwork and randomized mixtures | 0 polygons | |
 | Rebuild reproducibility (GDS, LEF, .v, .lib) | byte-identical | |
 | Layers used | Metal1–Metal5 drawn, 0/0 boundary, 152/5 PMNDMY; no vias, no nets | front-end layers with full DRC coverage |
-| Owl macro area | 200 × 200 µm (0.04 mm²) | ≤ 0.025 mm² |
+| Owl macro area | 140 × 140 µm (corner) | 200 and 300 µm (core) |
 | Distinct colours under one oblique view, measured on silicon | — | ≥ 6 |
 | Predicted vs measured hue, swatch gratings | — | within 15 nm dominant wavelength |
 
@@ -170,7 +205,7 @@ starts the reviews over.
 
 ```
 src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, builder, CLI
-art/                 artwork specs and their committed macros (art/owl is not Apache: see NOTICE)
+art/                 artwork specs and committed macros (art/owl and art/wafer_space are marks: see each NOTICE)
 scripts/             PDK DRC runner used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks
@@ -179,5 +214,7 @@ layout/ spec/        klt toolchain pin; ratified spec and decision records
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE) — except `art/owl/`, which is a
-Two AM Logic mark under its own [NOTICE](art/owl/NOTICE).
+Apache License 2.0 — see [LICENSE](LICENSE) — except `art/owl/`, a Two AM
+Logic mark under its own [NOTICE](art/owl/NOTICE), and `art/wafer_space/`,
+derived from the wafer.space template's Apache-2.0 logo image, whose mark
+belongs to wafer.space ([NOTICE](art/wafer_space/NOTICE)).

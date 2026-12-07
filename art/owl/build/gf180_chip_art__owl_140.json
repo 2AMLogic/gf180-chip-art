@@ -1,0 +1,122 @@
+{
+  "cell": "gf180_chip_art__owl_140",
+  "gds": "gf180_chip_art__owl_140.gds",
+  "grating_tuning": [
+    {
+      "angle": 90,
+      "colour": "#2ee8f3",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.565,
+      "wavelength_nm": 489.0
+    },
+    {
+      "angle": 90,
+      "colour": "#efa242",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.674,
+      "wavelength_nm": 584.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ff4a30",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.699,
+      "wavelength_nm": 605.0
+    },
+    {
+      "colour": "#2ee8f3",
+      "halftone_cell_um": 1.129,
+      "layer": "Metal2",
+      "order": 2,
+      "other_visible_orders": [],
+      "wavelength_nm": 489.0
+    },
+    {
+      "colour": "#efa242",
+      "halftone_cell_um": 1.349,
+      "layer": "Metal2",
+      "order": 2,
+      "other_visible_orders": [
+        3
+      ],
+      "wavelength_nm": 584.0
+    }
+  ],
+  "ink_pixels": {
+    "background": 61969,
+    "cyan": 5745,
+    "cyan-glow": 18526,
+    "eyes": 742,
+    "orange": 3823,
+    "orange-glow": 8135
+  },
+  "layers": [
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4292,
+      "layer": "Metal1",
+      "patterns": {
+        "grating 0.565 um pitch, 0.280 um lines, 90 deg": 5745,
+        "grating 0.675 um pitch, 0.335 um lines, 90 deg": 3823,
+        "grating 0.700 um pitch, 0.350 um lines, 90 deg": 742
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4216,
+      "layer": "Metal2",
+      "patterns": {
+        "halftone 20% (dots 0.505 um on 1.130 um)": 6446,
+        "halftone 20% (dots 0.605 um on 1.350 um)": 1941,
+        "halftone 40% (dots 0.715 um on 1.130 um)": 5256,
+        "halftone 40% (dots 0.855 um on 1.350 um)": 2840,
+        "halftone 60% (holes 0.715 um on 1.130 um)": 4224,
+        "halftone 60% (holes 0.855 um on 1.350 um)": 2472,
+        "halftone 80% (holes 0.505 um on 1.130 um)": 2204,
+        "halftone 80% (holes 0.605 um on 1.350 um)": 811,
+        "halftone 94% (holes 0.280 um on 1.130 um)": 396,
+        "halftone 96% (holes 0.280 um on 1.350 um)": 69
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    }
+  ],
+  "passivation_assumed_nm": [
+    500.0,
+    600.0
+  ],
+  "pixel_um": 0.4,
+  "pixels": [
+    291,
+    340
+  ],
+  "previews": [
+    {
+      "exposure_gain": 1.0,
+      "file": "gf180_chip_art__owl_140.preview-0.png",
+      "view": "bright field"
+    },
+    {
+      "exposure_gain": 31.08,
+      "file": "gf180_chip_art__owl_140.preview-1.png",
+      "view": "oblique 60 deg, azimuth 0 deg, NA 0.05"
+    },
+    {
+      "exposure_gain": 186.51,
+      "file": "gf180_chip_art__owl_140.preview-2.png",
+      "view": "oblique 60 deg, azimuth 90 deg, NA 0.05"
+    }
+  ],
+  "size_um": [
+    140.0,
+    140.0
+  ]
+}

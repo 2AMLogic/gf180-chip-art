@@ -1,0 +1,219 @@
+{
+  "cell": "gf180_chip_art__wafer_space_200",
+  "gds": "gf180_chip_art__wafer_space_200.gds",
+  "grating_tuning": [
+    {
+      "angle": 90,
+      "colour": "#8000ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.514,
+      "wavelength_nm": 445.0
+    },
+    {
+      "angle": 90,
+      "colour": "#4000ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.531,
+      "wavelength_nm": 460.0
+    },
+    {
+      "angle": 90,
+      "colour": "#0060ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.542,
+      "wavelength_nm": 469.0
+    },
+    {
+      "angle": 90,
+      "colour": "#00c8ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.558,
+      "wavelength_nm": 483.0
+    },
+    {
+      "angle": 90,
+      "colour": "#00ffa0",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.606,
+      "wavelength_nm": 525.0
+    },
+    {
+      "angle": 90,
+      "colour": "#60ff00",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.639,
+      "wavelength_nm": 553.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ffe000",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.663,
+      "wavelength_nm": 574.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ff8000",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.682,
+      "wavelength_nm": 591.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ff1000",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.704,
+      "wavelength_nm": 610.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ff3048",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.714,
+      "wavelength_nm": 618.0
+    },
+    {
+      "angle": 90,
+      "colour": "#3070ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.543,
+      "wavelength_nm": 470.0
+    },
+    {
+      "angle": 90,
+      "colour": "#ffb030",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.672,
+      "wavelength_nm": 582.0
+    },
+    {
+      "colour": "#3070ff",
+      "halftone_cell_um": 1.085,
+      "layer": "Metal2",
+      "order": 2,
+      "other_visible_orders": [],
+      "wavelength_nm": 470.0
+    }
+  ],
+  "ink_pixels": {
+    "background": 47605,
+    "die": 5930,
+    "glow": 37724,
+    "orbit": 4083,
+    "planet": 12886,
+    "porthole": 486,
+    "rocket": 10735,
+    "star": 1394,
+    "tile-1": 719,
+    "tile-2": 564,
+    "tile-3": 716,
+    "tile-4": 593,
+    "tile-5": 593,
+    "tile-6": 697,
+    "tile-7": 606,
+    "tile-8": 598,
+    "tile-9": 687
+  },
+  "layers": [
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4739,
+      "layer": "Metal1",
+      "patterns": {
+        "grating 0.515 um pitch, 0.255 um lines, 90 deg": 719,
+        "grating 0.530 um pitch, 0.265 um lines, 90 deg": 564,
+        "grating 0.540 um pitch, 0.270 um lines, 90 deg": 716,
+        "grating 0.545 um pitch, 0.270 um lines, 90 deg": 12886,
+        "grating 0.560 um pitch, 0.280 um lines, 90 deg": 593,
+        "grating 0.605 um pitch, 0.305 um lines, 90 deg": 593,
+        "grating 0.640 um pitch, 0.320 um lines, 90 deg": 697,
+        "grating 0.665 um pitch, 0.330 um lines, 90 deg": 606,
+        "grating 0.670 um pitch, 0.335 um lines, 90 deg": 4083,
+        "grating 0.680 um pitch, 0.340 um lines, 90 deg": 598,
+        "grating 0.705 um pitch, 0.350 um lines, 90 deg": 687,
+        "grating 0.715 um pitch, 0.355 um lines, 90 deg": 10735,
+        "posts 0.380 um on 0.660 um": 1394
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4881,
+      "layer": "Metal2",
+      "patterns": {
+        "halftone 20% (dots 0.485 um on 1.085 um)": 14060,
+        "halftone 40% (dots 0.685 um on 1.085 um)": 7025,
+        "halftone 60% (holes 0.685 um on 1.085 um)": 7066,
+        "halftone 80% (holes 0.485 um on 1.085 um)": 7358,
+        "halftone 93% (holes 0.280 um on 1.085 um)": 2215
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 1.0,
+      "layer": "Metal5",
+      "patterns": {
+        "solid": 6416
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    }
+  ],
+  "passivation_assumed_nm": [
+    500.0,
+    600.0
+  ],
+  "pixel_um": 0.5,
+  "pixels": [
+    323,
+    392
+  ],
+  "previews": [
+    {
+      "exposure_gain": 1.0,
+      "file": "gf180_chip_art__wafer_space_200.preview-0.png",
+      "view": "bright field"
+    },
+    {
+      "exposure_gain": 28.09,
+      "file": "gf180_chip_art__wafer_space_200.preview-1.png",
+      "view": "oblique 60 deg, azimuth 0 deg, NA 0.05"
+    },
+    {
+      "exposure_gain": 45.59,
+      "file": "gf180_chip_art__wafer_space_200.preview-2.png",
+      "view": "oblique 60 deg, azimuth 90 deg, NA 0.05"
+    }
+  ],
+  "size_um": [
+    200.0,
+    200.0
+  ]
+}

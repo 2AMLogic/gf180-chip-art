@@ -1,0 +1,62 @@
+# The wafer.space logo from the GF180MCU project template, as a
+# multi-strategy die mark.
+#
+# make_source.py segments the template's black-on-white logo into parts and
+# paints each a key colour (source/wafer_space_key.png); every ink below
+# matches one key exactly. Under light from 60 degrees along +x:
+#
+# * each of the nine wafer tiles is a Metal1 grating tuned to its own hue,
+#   so the wafer shows the whole visible band, violet to red;
+# * the tiles' interiors, and the rocket's porthole, are solid Metal5:
+#   mirror-bright under a normal microscope, dark under oblique light;
+# * the rocket is red, the planet's ring blue and the orbit gold, each a
+#   tuned Metal1 grating;
+# * the planet holds a Metal2 dot-lattice glow, tuned to blue in the second
+#   order, whose coverage follows the key image's radial fade;
+# * the stars are 2-D post lattices, so they sparkle from +x and +y alike.
+#
+# The wafer.space logo is wafer.space's mark, not covered by this
+# repository's Apache licence: see NOTICE in this folder.
+name: wafer_space
+image: source/wafer_space_key.png
+cell: gf180_chip_art__wafer_space
+pixel_um: 0.5
+resample: nearest
+crop: auto
+threshold: 0.02
+margin_um: 2.0
+# 140: drop-in for the template's 143.25 um logo corner. 200: for the core.
+variants:
+  "140": {size_um: [140, 140]}
+  "200": {size_um: [200, 200]}
+
+views:
+  - {mode: brightfield}
+  - {mode: oblique, elevation: 60, azimuth: 0}
+  - {mode: oblique, elevation: 60, azimuth: 90}
+
+inks:
+  - {name: tile-1, match: ["#8000ff"], layers: {Metal1: {grating: {colour: "#8000ff", angle: 90}}}}
+  - {name: tile-2, match: ["#4000ff"], layers: {Metal1: {grating: {colour: "#4000ff", angle: 90}}}}
+  - {name: tile-3, match: ["#0060ff"], layers: {Metal1: {grating: {colour: "#0060ff", angle: 90}}}}
+  - {name: tile-4, match: ["#00c8ff"], layers: {Metal1: {grating: {colour: "#00c8ff", angle: 90}}}}
+  - {name: tile-5, match: ["#00ffa0"], layers: {Metal1: {grating: {colour: "#00ffa0", angle: 90}}}}
+  - {name: tile-6, match: ["#60ff00"], layers: {Metal1: {grating: {colour: "#60ff00", angle: 90}}}}
+  - {name: tile-7, match: ["#ffe000"], layers: {Metal1: {grating: {colour: "#ffe000", angle: 90}}}}
+  - {name: tile-8, match: ["#ff8000"], layers: {Metal1: {grating: {colour: "#ff8000", angle: 90}}}}
+  - {name: tile-9, match: ["#ff1000"], layers: {Metal1: {grating: {colour: "#ff1000", angle: 90}}}}
+  - {name: die, match: ["#f0f0f0"], layers: {Metal5: solid}}
+  - {name: porthole, match: ["#c8c8c8"], layers: {Metal5: solid}}
+  - {name: rocket, match: ["#ff3048"], layers: {Metal1: {grating: {colour: "#ff3048", angle: 90}}}}
+  - {name: planet, match: ["#3070ff"], layers: {Metal1: {grating: {colour: "#3070ff", angle: 90}}}}
+  - {name: orbit, match: ["#ffb030"], layers: {Metal1: {grating: {colour: "#ffb030", angle: 90}}}}
+  - name: star
+    match: ["#fff0a0"]
+    layers: {Metal1: {posts: {pitch: 0.66}}}
+  - name: glow
+    match: ["#05102a", "#0a1a48", "#10286a", "#14328c"]
+    layers:
+      Metal2: {halftone: luma, levels: 5, range: [0.02, 0.2], cell: {colour: "#3070ff", order: 2}}
+  - name: background
+    match: ["#000000"]
+    layers: {}

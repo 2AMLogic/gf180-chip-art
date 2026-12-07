@@ -33,18 +33,19 @@ def main(argv=None) -> int:
         from .build import build
         from .compose import ArtSpec, compose
 
-        spec = ArtSpec.load(a.spec)
-        recipes, which, _ = compose(spec)
-        counts = {ink.name: int((which == k).sum()) for k, ink in enumerate(spec.inks)}
-        info = build(recipes, spec.cell, spec.pixel_um, spec.margin_um, spec.views,
-                     optics.Stack(passivation=spec.passivation),
-                     a.out or a.spec.parent / "build", extra={"ink_pixels": counts, "grating_tuning": spec.tuning},
-                     size_um=spec.size_um)
-        print(json.dumps({k: info[k] for k in ("cell", "size_um", "gds")}))
-        for lay in info["layers"]:
-            print(f"  {lay['layer']}: {lay['coverage_of_used_area']:.0%} metal, "
-                  f"{lay['slot_cuts']} slot cuts, {lay['polygons_removed_by_legaliser']} removed "
-                  f"({lay['area_removed_by_legaliser_um2']} um2)")
+        for spec in ArtSpec.load_all(a.spec):
+            recipes, which, _ = compose(spec)
+            counts = {ink.name: int((which == k).sum()) for k, ink in enumerate(spec.inks)}
+            info = build(recipes, spec.cell, spec.pixel_um, spec.margin_um, spec.views,
+                         optics.Stack(passivation=spec.passivation),
+                         a.out or a.spec.parent / "build",
+                         extra={"ink_pixels": counts, "grating_tuning": spec.tuning},
+                         size_um=spec.size_um)
+            print(json.dumps({k: info[k] for k in ("cell", "size_um", "gds")}))
+            for lay in info["layers"]:
+                print(f"  {lay['layer']}: {lay['coverage_of_used_area']:.0%} metal, "
+                      f"{lay['slot_cuts']} slot cuts, {lay['polygons_removed_by_legaliser']} removed "
+                      f"({lay['area_removed_by_legaliser_um2']} um2)")
         return 0
     if a.cmd == "swatch":
         from .build import build

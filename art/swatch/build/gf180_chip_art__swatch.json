@@ -877,14 +877,14 @@
       "view": "bright field"
     },
     {
-      "exposure_gain": 17.88,
+      "exposure_gain": 23.37,
       "file": "gf180_chip_art__swatch.preview-1.png",
-      "view": "oblique 60 deg, azimuth 0 deg, NA 0.15"
+      "view": "oblique 60 deg, azimuth 0 deg, NA 0.05"
     },
     {
-      "exposure_gain": 18.01,
+      "exposure_gain": 23.47,
       "file": "gf180_chip_art__swatch.preview-2.png",
-      "view": "oblique 60 deg, azimuth 45 deg, NA 0.15"
+      "view": "oblique 60 deg, azimuth 45 deg, NA 0.05"
     }
   ],
   "size_um": [
