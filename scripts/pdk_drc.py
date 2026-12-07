@@ -48,8 +48,10 @@ def main() -> int:
     counts = Counter(item.findtext("category").strip("'") for item in root.iter("item"))
     hard = {r: n for r, n in counts.items() if r not in die_level}
     soft = {r: n for r, n in counts.items() if r in die_level}
+    desc = {c.findtext("name").strip("'"): (c.findtext("description") or "").strip()
+            for c in root.iter("category") if c.findtext("name")}
     for rule, n in sorted(hard.items()):
-        print(f"  {rule}: {n}")
+        print(f"  {rule}: {n}  -- {' '.join(desc.get(rule, '').split())}")
     if soft:
         print(f"  die-level coverage rules, met by fill and checked by precheck: "
               f"{', '.join(sorted(soft))}")
