@@ -12,7 +12,13 @@ wafer.space template's own logo, so a die integrates it as a pinned macro.
   `tests/test_pdk_facts.py` re-reads them from an installed PDK.
 - **DRC is the product.** A generated cell that is not clean under the PDK's
   own KLayout runset (`scripts/pdk_drc.py`, run by CI on every committed
-  macro) is a bug in the generator, never something to waive. The
+  macro) is a bug in the generator, never something to waive. "Clean"
+  means no finding beyond what the same runset reports on an empty cell
+  with the macro's outline: on a lone macro that control always trips the
+  nine whole-die fill and coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4,
+  MT.3, PL.8), which the die's fill meets and the die's precheck checks.
+  The runner prints them on every run, and any count above the control
+  fails. That is the whole exception: no rule is ever skipped by name. The
   legaliser's last-resort removal (`polygons_removed_by_legaliser` in each
   build's JSON) must stay at zero for committed artwork; the randomized tests
   in `tests/test_legal.py` hold the generator to that. Fix the cause, don't
