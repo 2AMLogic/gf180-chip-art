@@ -214,6 +214,8 @@ scripts/             PDK DRC runner used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks
 layout/ spec/        klt toolchain pin; ratified spec and decision records
+WORK_LOG.md          merged PRs and closed issues, maintained by the Guide role
+WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide role
 ```
 
 ## License

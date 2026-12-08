@@ -1,0 +1,22 @@
+# Work Log
+
+Chronological record of completed work in this repository, maintained by the Guide role.
+
+Entries are grouped by date, newest first. Each entry references the merged PR or closed issue.
+
+<!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
+
+## Archives
+
+## Entries
+
+### 2026-12-08
+
+- **PR #5**: feat(corners): add tight-cropped bevel-safe owl_166 (+55%) and wafer_space_171 (+24%) variants
+- **PR #4**: feat(corner-swatch): add triangular NE corner-marker calibration swatch macro
+
+### 2026-12-07
+
+- **PR #3**: feat: owl size variants, a reworked wafer.space logo, CIE dominant wavelength
+- **PR #1**: fix(ci): run the PDK DRC job on Ubuntu 24.04
+- **PR #2**: chore: install Repo Skills v0.28.1
