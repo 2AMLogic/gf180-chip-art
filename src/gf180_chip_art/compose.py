@@ -131,6 +131,9 @@ class ArtSpec:
     passivation: tuple[float, float] = (500.0, 600.0)
     cell: str = ""
     size_um: tuple[float, float] | None = None  # fixed macro size; art is fitted and centred
+    source_size_um: tuple[float, float] | None = None  # optional pre-crop canvas before tight_ink_crop
+    tight_ink_crop: bool = False  # crop recipe grid to non-empty ink pixels
+    corner_bevel: dict | None = None  # bevel-safe PMNDMY/OBS staircase spec for SE/NW padring corners
     resample: str = "lanczos"  # "nearest" for key-colour images, where blends must not appear
     tuning: list = field(default_factory=list)
 
@@ -188,6 +191,9 @@ class ArtSpec:
             passivation=tuple(raw.get("passivation", (500.0, 600.0))),
             cell=raw.get("cell", f"gf180_chip_art__{raw['name']}"), tuning=tuning,
             size_um=tuple(float(v) for v in raw["size_um"]) if "size_um" in raw else None,
+            source_size_um=tuple(float(v) for v in raw["source_size_um"]) if "source_size_um" in raw else None,
+            tight_ink_crop=bool(raw.get("tight_ink_crop", False)),
+            corner_bevel=dict(raw["corner_bevel"]) if "corner_bevel" in raw and raw["corner_bevel"] else None,
             resample=raw.get("resample", "lanczos"))
 
 
@@ -205,10 +211,11 @@ def load_pixels(spec: ArtSpec) -> np.ndarray:
             a = a[max(ys.min() - pad, 0):ys.max() + pad + 1, max(xs.min() - pad, 0):xs.max() + pad + 1]
     h, w = a.shape[:2]
     pix = pdk.snap(spec.pixel_um) * pdk.DBU_UM
-    if spec.size_um:
+    target_size = spec.source_size_um or spec.size_um
+    if target_size:
         # Largest art that fits the fixed macro inside its margin.
-        room_w = (spec.size_um[0] - 2 * spec.margin_um) / pix
-        room_h = (spec.size_um[1] - 2 * spec.margin_um) / pix
+        room_w = (target_size[0] - 2 * spec.margin_um) / pix
+        room_h = (target_size[1] - 2 * spec.margin_um) / pix
         k = min(room_w / w, room_h / h)
         px_w, px_h = max(1, int(w * k)), max(1, int(h * k))
     else:
@@ -271,6 +278,15 @@ def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
                     continue
                 m[lname] = Halftone(q / var["levels"], var["cell"], var["offset"])
             recipes[idx] = Recipe.of(m) if m else None
+    if spec.tight_ink_crop:
+        mask = np.frompyfunc(lambda x: x is not None, 1, 1)(recipes).astype(bool)
+        ys, xs = np.nonzero(mask)
+        if len(xs):
+            y0, y1 = int(ys.min()), int(ys.max()) + 1
+            x0, x1 = int(xs.min()), int(xs.max()) + 1
+            recipes = recipes[y0:y1, x0:x1]
+            which = which[y0:y1, x0:x1]
+            px = px[y0:y1, x0:x1]
     return recipes, which, px
 
 

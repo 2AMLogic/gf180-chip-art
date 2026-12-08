@@ -27,6 +27,11 @@ pixel_um: 0.5
 #   200, 300: for the core, if area remains at the freeze.
 variants:
   "140": {size_um: [140, 140], pixel_um: 0.4}
+  "166":
+    size_um: [166, 122]
+    source_size_um: [216, 216]
+    tight_ink_crop: true
+    corner_bevel: {corner: se, max_y_minus_x: 113.0, step_um: 2.0}
   "200": {size_um: [200, 200]}
   "300": {size_um: [300, 300]}
 crop: auto

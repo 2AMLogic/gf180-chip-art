@@ -38,17 +38,22 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     if a.cmd == "build":
-        from .build import build
+        from .build import build, corner_bevel_boxes
         from .compose import ArtSpec, compose
 
         for spec in ArtSpec.load_all(a.spec):
             recipes, which, _ = compose(spec)
             counts = {ink.name: int((which == k).sum()) for k, ink in enumerate(spec.inks)}
+            keepout = corner_bevel_boxes(spec.size_um, spec.corner_bevel) if (spec.corner_bevel and spec.size_um) else None
+            extra = {"ink_pixels": counts, "grating_tuning": spec.tuning}
+            if keepout is not None:
+                extra["keepout_boxes_um"] = [list(b) for b in keepout]
             info = build(recipes, spec.cell, spec.pixel_um, spec.margin_um, spec.views,
                          optics.Stack(passivation=spec.passivation),
                          a.out or a.spec.parent / "build",
-                         extra={"ink_pixels": counts, "grating_tuning": spec.tuning},
-                         size_um=spec.size_um)
+                         extra=extra,
+                         size_um=spec.size_um,
+                         keepout_boxes_um=keepout)
             print(json.dumps({k: info[k] for k in ("cell", "size_um", "gds")}))
             for lay in info["layers"]:
                 print(f"  {lay['layer']}: {lay['coverage_of_used_area']:.0%} metal, "

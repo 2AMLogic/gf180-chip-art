@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from gf180_chip_art import pdk
+from gf180_chip_art.build import corner_bevel_boxes
 from gf180_chip_art.legalize import legalize, offgrid, violations
 from gf180_chip_art.patterns import Grating, Halftone, Posts, Recipe, Solid
 from gf180_chip_art.swatch import catalogue, corner_swatch_grid, swatch_grid
@@ -100,3 +101,17 @@ def test_realised_geometry_respects_rules(layer, pat):
     assert 0 < cov <= 1
     if isinstance(pat, Halftone) and pat.level not in (0, 1):
         assert math.isclose(cov, pat.level, abs_tol=0.2)
+
+
+def test_corner_bevel_boxes_stay_clear_of_se_and_nw_bevels():
+    se_boxes = corner_bevel_boxes((166.0, 122.0), {"corner": "se", "max_y_minus_x": 113.0, "step_um": 2.0})
+    assert se_boxes
+    for bx0, by0, bx1, by1 in se_boxes:
+        assert bx0 < bx1 and by0 < by1
+        assert by1 - bx0 <= 113.0 + 1e-6
+
+    nw_boxes = corner_bevel_boxes((171.0, 142.0), {"corner": "nw", "max_x_minus_y": 140.0, "step_um": 2.0})
+    assert nw_boxes
+    for bx0, by0, bx1, by1 in nw_boxes:
+        assert bx0 < bx1 and by0 < by1
+        assert bx1 - by0 <= 140.0 + 1e-6

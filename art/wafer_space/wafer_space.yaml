@@ -28,6 +28,11 @@ margin_um: 2.0
 # 140: drop-in for the template's 143.25 um logo corner. 200: for the core.
 variants:
   "140": {size_um: [140, 140]}
+  "171":
+    size_um: [171, 142]
+    source_size_um: [172, 172]
+    tight_ink_crop: true
+    corner_bevel: {corner: nw, max_x_minus_y: 140.0, step_um: 2.0}
   "200": {size_um: [200, 200]}
 
 views:
