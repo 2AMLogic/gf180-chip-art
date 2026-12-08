@@ -33,6 +33,7 @@ jobs:
           # Enumerate the specs so a new artwork is covered without editing this step.
           for spec in art/*/*.yaml; do chip-art build "$spec"; done
           chip-art swatch -o art/swatch/build
+          chip-art corner-swatch -o art/corner_swatch/build
           # Geometry and views must match byte for byte; previews and the JSON
           # report carry floating-point colour and may differ in the last bit.
           git diff --exit-code -- 'art/*.gds' 'art/*.lef' 'art/*.v' 'art/*.lib' || {
