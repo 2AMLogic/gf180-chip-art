@@ -61,3 +61,69 @@ def swatch_grid(tile_px: int = 24, gap_px: int = 6, cols: int = 12):
         grid[y:y + tile_px, x:x + tile_px] = rec
         key.append({"index": i, "row": r, "col": c, "name": name})
     return grid, key
+
+
+def corner_swatch_grid(
+    size_px: int = 220,
+    tile_px: int = 10,
+    gap_px: int = 3,
+    margin_px: int = 3,
+    pixel_um: float = 0.8,
+):
+    """Upper-right triangular staircase of all catalogue recipes for the NE corner marker pocket.
+
+    At the default 220 x 220 pixels (176.0 x 176.0 um at 0.8 um/px), a 15-step
+    upper-right staircase holds 15 * 16 / 2 = 120 square 8.0 x 8.0 um tiles on
+    a 10.4 um pitch (all 118 catalogue recipes), with every tile and its 2.4 um
+    PMNDMY/OBS staircase halo strictly inside ``x + y >= 180.8 um > 176.0 um``.
+    """
+    cat = catalogue()
+    step = tile_px + gap_px
+    max_steps = (size_px - 2 * margin_px - 2 * tile_px) // step + 1
+    slots = [
+        (row_step, col_from_right)
+        for row_step in range(max_steps)
+        for col_from_right in range(max_steps - row_step - 1, -1, -1)
+    ]
+    if len(slots) < len(cat):
+        raise ValueError(
+            f"corner swatch staircase fits {len(slots)} tiles, catalogue needs {len(cat)}"
+        )
+
+    grid = np.empty((size_px, size_px), dtype=object)
+    key = []
+    for idx, (name, rec) in enumerate(cat):
+        j, i = slots[idx]
+        r0 = margin_px + j * step
+        c1 = size_px - margin_px - i * step
+        c0 = c1 - tile_px
+        grid[r0 : r0 + tile_px, c0:c1] = rec
+        key.append(
+            {
+                "index": idx,
+                "row_from_top": j,
+                "col_from_right": i,
+                "x_um": [round(c0 * pixel_um, 3), round(c1 * pixel_um, 3)],
+                "y_um": [
+                    round((size_px - (r0 + tile_px)) * pixel_um, 3),
+                    round((size_px - r0) * pixel_um, 3),
+                ],
+                "name": name,
+            }
+        )
+
+    # Non-overlapping Manhattan staircase boxes covering every tile + margin_px halo
+    w_um = round(size_px * pixel_um, 6)
+    keepout_boxes: list[tuple[float, float, float, float]] = []
+    for idx_i, i in enumerate(range(max_steps - 1, -1, -1)):
+        c1 = size_px - margin_px - i * step
+        c0 = c1 - tile_px
+        max_j = max_steps - 1 - i
+        r1_bottom = margin_px + max_j * step + tile_px
+        bx0 = round((c0 - margin_px) * pixel_um, 3)
+        bx1 = w_um if i == 0 else round(((c1 + gap_px) - margin_px) * pixel_um, 3)
+        by0 = round((size_px - r1_bottom - margin_px) * pixel_um, 3)
+        by1 = w_um
+        keepout_boxes.append((bx0, by0, bx1, by1))
+
+    return grid, key, keepout_boxes

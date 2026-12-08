@@ -22,7 +22,8 @@ from .legalize import legalize
 
 def write_macro(cell: str, shapes: dict[str, db.Region], size_px: tuple[int, int],
                 pixel_um: float, margin_um: float, outdir: Path,
-                size_um: tuple[float, float] | None = None) -> dict:
+                size_um: tuple[float, float] | None = None,
+                keepout_boxes_um: list[tuple[float, float, float, float]] | None = None) -> dict:
     outdir.mkdir(parents=True, exist_ok=True)
     px = pdk.snap(pixel_um)
     margin = pdk.snap(margin_um)
@@ -44,16 +45,29 @@ def write_macro(cell: str, shapes: dict[str, db.Region], size_px: tuple[int, int
         li = ly.layer(*pdk.layer(name).gds)
         top.shapes(li).insert(reg.transformed(shift))
     bound = db.Box(0, 0, w, h)
-    for gds in (pdk.PR_BOUNDARY, pdk.PMNDMY):
-        top.shapes(ly.layer(*gds)).insert(bound)
+    top.shapes(ly.layer(*pdk.PR_BOUNDARY)).insert(bound)
+    if keepout_boxes_um is None:
+        top.shapes(ly.layer(*pdk.PMNDMY)).insert(bound)
+    else:
+        pmndmy_reg = db.Region()
+        for bx0, by0, bx1, by1 in keepout_boxes_um:
+            pmndmy_reg.insert(db.Box(pdk.snap(bx0), pdk.snap(by0), pdk.snap(bx1), pdk.snap(by1)))
+        pmndmy_reg.merge()
+        top.shapes(ly.layer(*pdk.PMNDMY)).insert(pmndmy_reg)
     gds_path = outdir / f"{cell}.gds"
     opts = db.SaveLayoutOptions()
     opts.gds2_write_timestamps = False  # reproducible bytes
     ly.write(str(gds_path), opts)
 
     wu, hu = w * pdk.DBU_UM, h * pdk.DBU_UM
-    obs = "".join(f"      LAYER {m} ;\n        RECT 0.000 0.000 {wu:.3f} {hu:.3f} ;\n"
-                  for m in pdk.METALS)
+    if keepout_boxes_um is None:
+        rects_str = f"        RECT 0.000 0.000 {wu:.3f} {hu:.3f} ;\n"
+    else:
+        rects_str = "".join(
+            f"        RECT {bx0:.3f} {by0:.3f} {bx1:.3f} {by1:.3f} ;\n"
+            for bx0, by0, bx1, by1 in keepout_boxes_um
+        )
+    obs = "".join(f"      LAYER {m} ;\n{rects_str}" for m in pdk.METALS)
     (outdir / f"{cell}.lef").write_text(
         "VERSION 5.7 ;\n  NOWIREEXTENSIONATPIN ON ;\n  DIVIDERCHAR \"/\" ;\n"
         "  BUSBITCHARS \"[]\" ;\n"
@@ -107,9 +121,10 @@ _EMPTY = _empty()
 
 def build(recipes: np.ndarray, cell: str, pixel_um: float, margin_um: float,
           views: list[optics.View], stack: optics.Stack, outdir: Path,
-          extra: dict | None = None, size_um: tuple[float, float] | None = None) -> dict:
+          extra: dict | None = None, size_um: tuple[float, float] | None = None,
+          keepout_boxes_um: list[tuple[float, float, float, float]] | None = None) -> dict:
     shapes, reports = legalize(recipes, pixel_um)
-    info = write_macro(cell, shapes, recipes.shape, pixel_um, margin_um, outdir, size_um)
+    info = write_macro(cell, shapes, recipes.shape, pixel_um, margin_um, outdir, size_um, keepout_boxes_um)
     scale = max(1, 600 // max(recipes.shape))
     previews = []
     for i, v in enumerate(views):

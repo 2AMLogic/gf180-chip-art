@@ -9,7 +9,7 @@ import pytest
 from gf180_chip_art import pdk
 from gf180_chip_art.legalize import legalize, offgrid, violations
 from gf180_chip_art.patterns import Grating, Halftone, Posts, Recipe, Solid
-from gf180_chip_art.swatch import catalogue, swatch_grid
+from gf180_chip_art.swatch import catalogue, corner_swatch_grid, swatch_grid
 
 PATTERNS = [
     ("Metal1", Solid()),
@@ -55,6 +55,18 @@ def test_random_mixtures_need_no_removal(seed):
 def test_swatch_needs_no_removal():
     grid, key = swatch_grid(tile_px=24, gap_px=6)
     assert len(key) == len(catalogue())
+    _, reports = legalize(grid, 0.8)
+    assert all(r.removed == 0 for r in reports)
+
+
+def test_corner_swatch_fits_triangle_and_needs_no_removal():
+    grid, key, keepout_boxes = corner_swatch_grid()
+    assert len(key) == len(catalogue())
+    for entry in key:
+        assert entry["x_um"][0] + entry["y_um"][0] >= 176.0
+    for bx0, by0, bx1, by1 in keepout_boxes:
+        assert bx0 < bx1 and by0 < by1
+        assert bx0 + by0 >= 176.0
     _, reports = legalize(grid, 0.8)
     assert all(r.removed == 0 for r in reports)
 

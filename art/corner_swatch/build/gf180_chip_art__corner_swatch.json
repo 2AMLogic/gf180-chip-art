@@ -1,0 +1,1930 @@
+{
+  "cell": "gf180_chip_art__corner_swatch",
+  "gds": "gf180_chip_art__corner_swatch.gds",
+  "keepout_boxes_um": [
+    [
+      17.6,
+      163.2,
+      28.0,
+      176.0
+    ],
+    [
+      28.0,
+      152.8,
+      38.4,
+      176.0
+    ],
+    [
+      38.4,
+      142.4,
+      48.8,
+      176.0
+    ],
+    [
+      48.8,
+      132.0,
+      59.2,
+      176.0
+    ],
+    [
+      59.2,
+      121.6,
+      69.6,
+      176.0
+    ],
+    [
+      69.6,
+      111.2,
+      80.0,
+      176.0
+    ],
+    [
+      80.0,
+      100.8,
+      90.4,
+      176.0
+    ],
+    [
+      90.4,
+      90.4,
+      100.8,
+      176.0
+    ],
+    [
+      100.8,
+      80.0,
+      111.2,
+      176.0
+    ],
+    [
+      111.2,
+      69.6,
+      121.6,
+      176.0
+    ],
+    [
+      121.6,
+      59.2,
+      132.0,
+      176.0
+    ],
+    [
+      132.0,
+      48.8,
+      142.4,
+      176.0
+    ],
+    [
+      142.4,
+      38.4,
+      152.8,
+      176.0
+    ],
+    [
+      152.8,
+      28.0,
+      163.2,
+      176.0
+    ],
+    [
+      163.2,
+      17.6,
+      176.0,
+      176.0
+    ]
+  ],
+  "key": [
+    {
+      "col_from_right": 14,
+      "index": 0,
+      "name": "solid Metal1",
+      "row_from_top": 0,
+      "x_um": [
+        20.0,
+        28.0
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 13,
+      "index": 1,
+      "name": "solid Metal2",
+      "row_from_top": 0,
+      "x_um": [
+        30.4,
+        38.4
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 12,
+      "index": 2,
+      "name": "solid Metal3",
+      "row_from_top": 0,
+      "x_um": [
+        40.8,
+        48.8
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 11,
+      "index": 3,
+      "name": "solid Metal4",
+      "row_from_top": 0,
+      "x_um": [
+        51.2,
+        59.2
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 10,
+      "index": 4,
+      "name": "solid Metal5",
+      "row_from_top": 0,
+      "x_um": [
+        61.6,
+        69.6
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 5,
+      "name": "M5 25% over field",
+      "row_from_top": 0,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 6,
+      "name": "M5 50% over field",
+      "row_from_top": 0,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 7,
+      "name": "M5 75% over field",
+      "row_from_top": 0,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 8,
+      "name": "M5 25% over Metal1",
+      "row_from_top": 0,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 9,
+      "name": "M5 50% over Metal1",
+      "row_from_top": 0,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 10,
+      "name": "M5 75% over Metal1",
+      "row_from_top": 0,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 11,
+      "name": "M5 25% over Metal2",
+      "row_from_top": 0,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 12,
+      "name": "M5 50% over Metal2",
+      "row_from_top": 0,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 13,
+      "name": "M5 75% over Metal2",
+      "row_from_top": 0,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 14,
+      "name": "M5 25% over Metal3",
+      "row_from_top": 0,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        165.6,
+        173.6
+      ]
+    },
+    {
+      "col_from_right": 13,
+      "index": 15,
+      "name": "M5 50% over Metal3",
+      "row_from_top": 1,
+      "x_um": [
+        30.4,
+        38.4
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 12,
+      "index": 16,
+      "name": "M5 75% over Metal3",
+      "row_from_top": 1,
+      "x_um": [
+        40.8,
+        48.8
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 11,
+      "index": 17,
+      "name": "M5 25% over Metal4",
+      "row_from_top": 1,
+      "x_um": [
+        51.2,
+        59.2
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 10,
+      "index": 18,
+      "name": "M5 50% over Metal4",
+      "row_from_top": 1,
+      "x_um": [
+        61.6,
+        69.6
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 19,
+      "name": "M5 75% over Metal4",
+      "row_from_top": 1,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 20,
+      "name": "Metal1 grating 0.50 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 21,
+      "name": "Metal1 grating 0.60 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 22,
+      "name": "Metal1 grating 0.70 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 23,
+      "name": "Metal1 grating 0.80 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 24,
+      "name": "Metal1 grating 0.90 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 25,
+      "name": "Metal1 grating 1.00 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 26,
+      "name": "Metal1 grating 1.10 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 27,
+      "name": "Metal1 grating 1.20 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 28,
+      "name": "Metal1 grating 1.30 um 0 deg",
+      "row_from_top": 1,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        155.2,
+        163.2
+      ]
+    },
+    {
+      "col_from_right": 12,
+      "index": 29,
+      "name": "Metal1 grating 1.40 um 0 deg",
+      "row_from_top": 2,
+      "x_um": [
+        40.8,
+        48.8
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 11,
+      "index": 30,
+      "name": "Metal1 grating 1.50 um 0 deg",
+      "row_from_top": 2,
+      "x_um": [
+        51.2,
+        59.2
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 10,
+      "index": 31,
+      "name": "Metal1 grating 1.60 um 0 deg",
+      "row_from_top": 2,
+      "x_um": [
+        61.6,
+        69.6
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 32,
+      "name": "Metal1 grating 0.50 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 33,
+      "name": "Metal1 grating 0.60 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 34,
+      "name": "Metal1 grating 0.70 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 35,
+      "name": "Metal1 grating 0.80 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 36,
+      "name": "Metal1 grating 0.90 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 37,
+      "name": "Metal1 grating 1.00 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 38,
+      "name": "Metal1 grating 1.10 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 39,
+      "name": "Metal1 grating 1.20 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 40,
+      "name": "Metal1 grating 1.30 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 41,
+      "name": "Metal1 grating 1.40 um 45 deg",
+      "row_from_top": 2,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        144.8,
+        152.8
+      ]
+    },
+    {
+      "col_from_right": 11,
+      "index": 42,
+      "name": "Metal1 grating 1.50 um 45 deg",
+      "row_from_top": 3,
+      "x_um": [
+        51.2,
+        59.2
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 10,
+      "index": 43,
+      "name": "Metal1 grating 1.60 um 45 deg",
+      "row_from_top": 3,
+      "x_um": [
+        61.6,
+        69.6
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 44,
+      "name": "Metal1 grating 0.50 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 45,
+      "name": "Metal1 grating 0.60 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 46,
+      "name": "Metal1 grating 0.70 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 47,
+      "name": "Metal1 grating 0.80 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 48,
+      "name": "Metal1 grating 0.90 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 49,
+      "name": "Metal1 grating 1.00 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 50,
+      "name": "Metal1 grating 1.10 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 51,
+      "name": "Metal1 grating 1.20 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 52,
+      "name": "Metal1 grating 1.30 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 53,
+      "name": "Metal1 grating 1.40 um 90 deg",
+      "row_from_top": 3,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        134.4,
+        142.4
+      ]
+    },
+    {
+      "col_from_right": 10,
+      "index": 54,
+      "name": "Metal1 grating 1.50 um 90 deg",
+      "row_from_top": 4,
+      "x_um": [
+        61.6,
+        69.6
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 55,
+      "name": "Metal1 grating 1.60 um 90 deg",
+      "row_from_top": 4,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 56,
+      "name": "Metal1 grating 0.50 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 57,
+      "name": "Metal1 grating 0.60 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 58,
+      "name": "Metal1 grating 0.70 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 59,
+      "name": "Metal1 grating 0.80 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 60,
+      "name": "Metal1 grating 0.90 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 61,
+      "name": "Metal1 grating 1.00 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 62,
+      "name": "Metal1 grating 1.10 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 63,
+      "name": "Metal1 grating 1.20 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 64,
+      "name": "Metal1 grating 1.30 um 135 deg",
+      "row_from_top": 4,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        124.0,
+        132.0
+      ]
+    },
+    {
+      "col_from_right": 9,
+      "index": 65,
+      "name": "Metal1 grating 1.40 um 135 deg",
+      "row_from_top": 5,
+      "x_um": [
+        72.0,
+        80.0
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 66,
+      "name": "Metal1 grating 1.50 um 135 deg",
+      "row_from_top": 5,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 67,
+      "name": "Metal1 grating 1.60 um 135 deg",
+      "row_from_top": 5,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 68,
+      "name": "Metal5 grating 1.00 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 69,
+      "name": "Metal5 grating 1.10 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 70,
+      "name": "Metal5 grating 1.20 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 71,
+      "name": "Metal5 grating 1.30 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 72,
+      "name": "Metal5 grating 1.40 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 73,
+      "name": "Metal5 grating 1.50 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 74,
+      "name": "Metal5 grating 1.60 um 0 deg",
+      "row_from_top": 5,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        113.6,
+        121.6
+      ]
+    },
+    {
+      "col_from_right": 8,
+      "index": 75,
+      "name": "Metal5 grating 1.70 um 0 deg",
+      "row_from_top": 6,
+      "x_um": [
+        82.4,
+        90.4
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 76,
+      "name": "Metal5 grating 1.80 um 0 deg",
+      "row_from_top": 6,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 77,
+      "name": "Metal5 grating 1.00 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 78,
+      "name": "Metal5 grating 1.10 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 79,
+      "name": "Metal5 grating 1.20 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 80,
+      "name": "Metal5 grating 1.30 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 81,
+      "name": "Metal5 grating 1.40 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 82,
+      "name": "Metal5 grating 1.50 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 83,
+      "name": "Metal5 grating 1.60 um 45 deg",
+      "row_from_top": 6,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        103.2,
+        111.2
+      ]
+    },
+    {
+      "col_from_right": 7,
+      "index": 84,
+      "name": "Metal5 grating 1.70 um 45 deg",
+      "row_from_top": 7,
+      "x_um": [
+        92.8,
+        100.8
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 85,
+      "name": "Metal5 grating 1.80 um 45 deg",
+      "row_from_top": 7,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 86,
+      "name": "Metal5 grating 1.00 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 87,
+      "name": "Metal5 grating 1.10 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 88,
+      "name": "Metal5 grating 1.20 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 89,
+      "name": "Metal5 grating 1.30 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 90,
+      "name": "Metal5 grating 1.40 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 91,
+      "name": "Metal5 grating 1.50 um 90 deg",
+      "row_from_top": 7,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        92.8,
+        100.8
+      ]
+    },
+    {
+      "col_from_right": 6,
+      "index": 92,
+      "name": "Metal5 grating 1.60 um 90 deg",
+      "row_from_top": 8,
+      "x_um": [
+        103.2,
+        111.2
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 93,
+      "name": "Metal5 grating 1.70 um 90 deg",
+      "row_from_top": 8,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 94,
+      "name": "Metal5 grating 1.80 um 90 deg",
+      "row_from_top": 8,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 95,
+      "name": "Metal5 grating 1.00 um 135 deg",
+      "row_from_top": 8,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 96,
+      "name": "Metal5 grating 1.10 um 135 deg",
+      "row_from_top": 8,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 97,
+      "name": "Metal5 grating 1.20 um 135 deg",
+      "row_from_top": 8,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 98,
+      "name": "Metal5 grating 1.30 um 135 deg",
+      "row_from_top": 8,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        82.4,
+        90.4
+      ]
+    },
+    {
+      "col_from_right": 5,
+      "index": 99,
+      "name": "Metal5 grating 1.40 um 135 deg",
+      "row_from_top": 9,
+      "x_um": [
+        113.6,
+        121.6
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 100,
+      "name": "Metal5 grating 1.50 um 135 deg",
+      "row_from_top": 9,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 101,
+      "name": "Metal5 grating 1.60 um 135 deg",
+      "row_from_top": 9,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 102,
+      "name": "Metal5 grating 1.70 um 135 deg",
+      "row_from_top": 9,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 103,
+      "name": "Metal5 grating 1.80 um 135 deg",
+      "row_from_top": 9,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 104,
+      "name": "Metal1 posts 0.60 um",
+      "row_from_top": 9,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        72.0,
+        80.0
+      ]
+    },
+    {
+      "col_from_right": 4,
+      "index": 105,
+      "name": "Metal1 posts 0.70 um",
+      "row_from_top": 10,
+      "x_um": [
+        124.0,
+        132.0
+      ],
+      "y_um": [
+        61.6,
+        69.6
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 106,
+      "name": "Metal1 posts 0.80 um",
+      "row_from_top": 10,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        61.6,
+        69.6
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 107,
+      "name": "Metal1 posts 0.90 um",
+      "row_from_top": 10,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        61.6,
+        69.6
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 108,
+      "name": "Metal1 posts 1.00 um",
+      "row_from_top": 10,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        61.6,
+        69.6
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 109,
+      "name": "Metal1 posts 1.10 um",
+      "row_from_top": 10,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        61.6,
+        69.6
+      ]
+    },
+    {
+      "col_from_right": 3,
+      "index": 110,
+      "name": "Metal1 posts 1.20 um",
+      "row_from_top": 11,
+      "x_um": [
+        134.4,
+        142.4
+      ],
+      "y_um": [
+        51.2,
+        59.2
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 111,
+      "name": "Metal1 posts 1.30 um",
+      "row_from_top": 11,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        51.2,
+        59.2
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 112,
+      "name": "Metal1 posts 1.40 um",
+      "row_from_top": 11,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        51.2,
+        59.2
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 113,
+      "name": "Metal1 posts 1.50 um",
+      "row_from_top": 11,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        51.2,
+        59.2
+      ]
+    },
+    {
+      "col_from_right": 2,
+      "index": 114,
+      "name": "Metal1 posts 1.60 um",
+      "row_from_top": 12,
+      "x_um": [
+        144.8,
+        152.8
+      ],
+      "y_um": [
+        40.8,
+        48.8
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 115,
+      "name": "M1 grating 0.7 um over field / M3 tone",
+      "row_from_top": 12,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        40.8,
+        48.8
+      ]
+    },
+    {
+      "col_from_right": 0,
+      "index": 116,
+      "name": "M1 grating 1.0 um over field / M3 tone",
+      "row_from_top": 12,
+      "x_um": [
+        165.6,
+        173.6
+      ],
+      "y_um": [
+        40.8,
+        48.8
+      ]
+    },
+    {
+      "col_from_right": 1,
+      "index": 117,
+      "name": "M1 grating 1.3 um over field / M3 tone",
+      "row_from_top": 13,
+      "x_um": [
+        155.2,
+        163.2
+      ],
+      "y_um": [
+        30.4,
+        38.4
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4496,
+      "layer": "Metal1",
+      "patterns": {
+        "grating 0.500 um pitch, 0.250 um lines, 0 deg": 100,
+        "grating 0.500 um pitch, 0.250 um lines, 90 deg": 100,
+        "grating 0.502 um pitch, 0.255 um lines, 135 deg": 100,
+        "grating 0.502 um pitch, 0.255 um lines, 45 deg": 100,
+        "grating 0.600 um pitch, 0.300 um lines, 0 deg": 100,
+        "grating 0.600 um pitch, 0.300 um lines, 90 deg": 100,
+        "grating 0.601 um pitch, 0.311 um lines, 135 deg": 100,
+        "grating 0.601 um pitch, 0.311 um lines, 45 deg": 100,
+        "grating 0.700 um pitch, 0.350 um lines, 0 deg": 100,
+        "grating 0.700 um pitch, 0.350 um lines, 90 deg": 100,
+        "grating 0.700 um pitch, 0.354 um lines, 135 deg": 100,
+        "grating 0.700 um pitch, 0.354 um lines, 45 deg": 200,
+        "grating 0.799 um pitch, 0.410 um lines, 135 deg": 100,
+        "grating 0.799 um pitch, 0.410 um lines, 45 deg": 100,
+        "grating 0.800 um pitch, 0.400 um lines, 0 deg": 100,
+        "grating 0.800 um pitch, 0.400 um lines, 90 deg": 100,
+        "grating 0.898 um pitch, 0.453 um lines, 135 deg": 100,
+        "grating 0.898 um pitch, 0.453 um lines, 45 deg": 100,
+        "grating 0.900 um pitch, 0.450 um lines, 0 deg": 100,
+        "grating 0.900 um pitch, 0.450 um lines, 90 deg": 100,
+        "grating 0.997 um pitch, 0.509 um lines, 135 deg": 100,
+        "grating 0.997 um pitch, 0.509 um lines, 45 deg": 200,
+        "grating 1.000 um pitch, 0.500 um lines, 0 deg": 100,
+        "grating 1.000 um pitch, 0.500 um lines, 90 deg": 100,
+        "grating 1.100 um pitch, 0.550 um lines, 0 deg": 100,
+        "grating 1.100 um pitch, 0.550 um lines, 90 deg": 100,
+        "grating 1.103 um pitch, 0.552 um lines, 135 deg": 100,
+        "grating 1.103 um pitch, 0.552 um lines, 45 deg": 100,
+        "grating 1.200 um pitch, 0.600 um lines, 0 deg": 100,
+        "grating 1.200 um pitch, 0.600 um lines, 90 deg": 100,
+        "grating 1.202 um pitch, 0.608 um lines, 135 deg": 100,
+        "grating 1.202 um pitch, 0.608 um lines, 45 deg": 100,
+        "grating 1.300 um pitch, 0.650 um lines, 0 deg": 100,
+        "grating 1.300 um pitch, 0.650 um lines, 90 deg": 100,
+        "grating 1.301 um pitch, 0.651 um lines, 135 deg": 100,
+        "grating 1.301 um pitch, 0.651 um lines, 45 deg": 200,
+        "grating 1.400 um pitch, 0.700 um lines, 0 deg": 100,
+        "grating 1.400 um pitch, 0.700 um lines, 90 deg": 100,
+        "grating 1.400 um pitch, 0.707 um lines, 135 deg": 100,
+        "grating 1.400 um pitch, 0.707 um lines, 45 deg": 100,
+        "grating 1.499 um pitch, 0.764 um lines, 135 deg": 100,
+        "grating 1.499 um pitch, 0.764 um lines, 45 deg": 100,
+        "grating 1.500 um pitch, 0.750 um lines, 0 deg": 100,
+        "grating 1.500 um pitch, 0.750 um lines, 90 deg": 100,
+        "grating 1.598 um pitch, 0.806 um lines, 135 deg": 100,
+        "grating 1.598 um pitch, 0.806 um lines, 45 deg": 100,
+        "grating 1.600 um pitch, 0.800 um lines, 0 deg": 100,
+        "grating 1.600 um pitch, 0.800 um lines, 90 deg": 100,
+        "posts 0.370 um on 0.600 um": 100,
+        "posts 0.380 um on 0.700 um": 100,
+        "posts 0.400 um on 0.800 um": 100,
+        "posts 0.450 um on 0.900 um": 100,
+        "posts 0.500 um on 1.000 um": 100,
+        "posts 0.550 um on 1.100 um": 100,
+        "posts 0.600 um on 1.200 um": 100,
+        "posts 0.650 um on 1.300 um": 100,
+        "posts 0.700 um on 1.400 um": 100,
+        "posts 0.750 um on 1.500 um": 100,
+        "posts 0.800 um on 1.600 um": 100,
+        "solid": 400
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 1.0,
+      "layer": "Metal2",
+      "patterns": {
+        "solid": 400
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 1.0,
+      "layer": "Metal3",
+      "patterns": {
+        "solid": 700
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 1.0,
+      "layer": "Metal4",
+      "patterns": {
+        "solid": 400
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4711,
+      "layer": "Metal5",
+      "patterns": {
+        "grating 0.997 um pitch, 0.509 um lines, 135 deg": 100,
+        "grating 0.997 um pitch, 0.509 um lines, 45 deg": 100,
+        "grating 1.000 um pitch, 0.500 um lines, 0 deg": 100,
+        "grating 1.000 um pitch, 0.500 um lines, 90 deg": 100,
+        "grating 1.100 um pitch, 0.550 um lines, 0 deg": 100,
+        "grating 1.100 um pitch, 0.550 um lines, 90 deg": 100,
+        "grating 1.103 um pitch, 0.552 um lines, 135 deg": 100,
+        "grating 1.103 um pitch, 0.552 um lines, 45 deg": 100,
+        "grating 1.200 um pitch, 0.600 um lines, 0 deg": 100,
+        "grating 1.200 um pitch, 0.600 um lines, 90 deg": 100,
+        "grating 1.202 um pitch, 0.608 um lines, 135 deg": 100,
+        "grating 1.202 um pitch, 0.608 um lines, 45 deg": 100,
+        "grating 1.300 um pitch, 0.650 um lines, 0 deg": 100,
+        "grating 1.300 um pitch, 0.650 um lines, 90 deg": 100,
+        "grating 1.301 um pitch, 0.651 um lines, 135 deg": 100,
+        "grating 1.301 um pitch, 0.651 um lines, 45 deg": 100,
+        "grating 1.400 um pitch, 0.700 um lines, 0 deg": 100,
+        "grating 1.400 um pitch, 0.700 um lines, 90 deg": 100,
+        "grating 1.400 um pitch, 0.707 um lines, 135 deg": 100,
+        "grating 1.400 um pitch, 0.707 um lines, 45 deg": 100,
+        "grating 1.499 um pitch, 0.764 um lines, 135 deg": 100,
+        "grating 1.499 um pitch, 0.764 um lines, 45 deg": 100,
+        "grating 1.500 um pitch, 0.750 um lines, 0 deg": 100,
+        "grating 1.500 um pitch, 0.750 um lines, 90 deg": 100,
+        "grating 1.598 um pitch, 0.806 um lines, 135 deg": 100,
+        "grating 1.598 um pitch, 0.806 um lines, 45 deg": 100,
+        "grating 1.600 um pitch, 0.800 um lines, 0 deg": 100,
+        "grating 1.600 um pitch, 0.800 um lines, 90 deg": 100,
+        "grating 1.697 um pitch, 0.863 um lines, 135 deg": 100,
+        "grating 1.697 um pitch, 0.863 um lines, 45 deg": 100,
+        "grating 1.700 um pitch, 0.850 um lines, 0 deg": 100,
+        "grating 1.700 um pitch, 0.850 um lines, 90 deg": 100,
+        "grating 1.800 um pitch, 0.900 um lines, 0 deg": 100,
+        "grating 1.800 um pitch, 0.900 um lines, 90 deg": 100,
+        "grating 1.803 um pitch, 0.905 um lines, 135 deg": 100,
+        "grating 1.803 um pitch, 0.905 um lines, 45 deg": 100,
+        "halftone 25% (dots 0.900 um on 1.800 um)": 500,
+        "halftone 50% (dots 1.275 um on 1.800 um)": 500,
+        "halftone 75% (holes 0.900 um on 1.800 um)": 500,
+        "solid": 100
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    }
+  ],
+  "passivation_assumed_nm": [
+    500.0,
+    600.0
+  ],
+  "pixel_um": 0.8,
+  "pixels": [
+    220,
+    220
+  ],
+  "previews": [
+    {
+      "exposure_gain": 1.0,
+      "file": "gf180_chip_art__corner_swatch.preview-0.png",
+      "view": "bright field"
+    },
+    {
+      "exposure_gain": 30.2,
+      "file": "gf180_chip_art__corner_swatch.preview-1.png",
+      "view": "oblique 60 deg, azimuth 0 deg, NA 0.05"
+    },
+    {
+      "exposure_gain": 23.47,
+      "file": "gf180_chip_art__corner_swatch.preview-2.png",
+      "view": "oblique 60 deg, azimuth 45 deg, NA 0.05"
+    }
+  ],
+  "size_um": [
+    176.0,
+    176.0
+  ]
+}

@@ -1,8 +1,9 @@
 """``chip-art`` command line.
 
-    chip-art build art/owl/owl.yaml      # GDS + LEF + views + previews
-    chip-art swatch -o art/swatch/build  # the calibration swatch
-    chip-art catalogue                   # list catalogue recipes
+    chip-art build art/owl/owl.yaml                   # GDS + LEF + views + previews
+    chip-art swatch -o art/swatch/build               # the calibration swatch
+    chip-art corner-swatch -o art/corner_swatch/build # NE corner marker-pocket swatch
+    chip-art catalogue                                # list catalogue recipes
 """
 
 from __future__ import annotations
@@ -26,6 +27,13 @@ def main(argv=None) -> int:
     s.add_argument("-o", "--out", type=Path, default=Path("art/swatch/build"))
     s.add_argument("--tile-um", type=float, default=19.2)
     s.add_argument("--pixel-um", type=float, default=0.8)
+    cs = sub.add_parser("corner-swatch", help="build the NE corner marker-pocket calibration swatch")
+    cs.add_argument("-o", "--out", type=Path, default=Path("art/corner_swatch/build"))
+    cs.add_argument("--size-um", type=float, default=176.0)
+    cs.add_argument("--tile-um", type=float, default=8.0)
+    cs.add_argument("--gap-um", type=float, default=2.4)
+    cs.add_argument("--margin-um", type=float, default=2.4)
+    cs.add_argument("--pixel-um", type=float, default=0.8)
     sub.add_parser("catalogue", help="list the catalogue recipes")
     a = ap.parse_args(argv)
 
@@ -57,6 +65,37 @@ def main(argv=None) -> int:
                  optics.View(mode="oblique", elevation=60, azimuth=45)]
         info = build(grid, "gf180_chip_art__swatch", a.pixel_um, 2.0, views, optics.Stack(),
                      a.out, extra={"key": key})
+        print(json.dumps({k: info[k] for k in ("cell", "size_um", "gds")}))
+        return 0
+    if a.cmd == "corner-swatch":
+        from .build import build
+        from .swatch import corner_swatch_grid
+
+        size_px = max(1, round(a.size_um / a.pixel_um))
+        tile_px = max(1, round(a.tile_um / a.pixel_um))
+        gap_px = max(1, round(a.gap_um / a.pixel_um))
+        margin_px = max(1, round(a.margin_um / a.pixel_um))
+        grid, key, keepout_boxes = corner_swatch_grid(
+            size_px=size_px,
+            tile_px=tile_px,
+            gap_px=gap_px,
+            margin_px=margin_px,
+            pixel_um=a.pixel_um,
+        )
+        views = [optics.View(), optics.View(mode="oblique", elevation=60, azimuth=0),
+                 optics.View(mode="oblique", elevation=60, azimuth=45)]
+        info = build(
+            grid,
+            "gf180_chip_art__corner_swatch",
+            a.pixel_um,
+            0.0,
+            views,
+            optics.Stack(),
+            a.out,
+            extra={"key": key, "keepout_boxes_um": [list(b) for b in keepout_boxes]},
+            size_um=(a.size_um, a.size_um),
+            keepout_boxes_um=keepout_boxes,
+        )
         print(json.dumps({k: info[k] for k in ("cell", "size_um", "gds")}))
         return 0
     if a.cmd == "catalogue":
