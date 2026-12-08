@@ -20,6 +20,43 @@ from . import optics, pdk
 from .legalize import legalize
 
 
+def corner_bevel_boxes(size_um: tuple[float, float], bevel: dict) -> list[tuple[float, float, float, float]]:
+    """Build non-overlapping Manhattan PMNDMY/OBS staircase boxes clearing a 45-degree corner pad bevel."""
+    w_um, h_um = float(size_um[0]), float(size_um[1])
+    step_um = float(bevel.get("step_um", 2.0))
+    corner = bevel["corner"].lower()
+    boxes: list[tuple[float, float, float, float]] = []
+    if corner == "se":
+        max_yx = float(bevel["max_y_minus_x"])
+        x = 0.0
+        while x < w_um - 1e-9:
+            y_cap = min(h_um, round(x + max_yx, 3))
+            if y_cap >= h_um - 1e-9:
+                boxes.append((round(x, 3), 0.0, round(w_um, 3), round(h_um, 3)))
+                break
+            x_next = min(w_um, round(x + step_um, 3))
+            if y_cap > 0:
+                boxes.append((round(x, 3), 0.0, round(x_next, 3), round(y_cap, 3)))
+            x = x_next
+    elif corner == "nw":
+        max_xy = float(bevel["max_x_minus_y"])
+        x = 0.0
+        while x < w_um - 1e-9:
+            if x < max_xy - 1e-9:
+                x_next = min(w_um, round(max_xy, 3))
+                boxes.append((round(x, 3), 0.0, round(x_next, 3), round(h_um, 3)))
+                x = x_next
+            else:
+                x_next = min(w_um, round(x + step_um, 3))
+                y_floor_right = max(0.0, round(x_next - max_xy, 3))
+                if y_floor_right < h_um:
+                    boxes.append((round(x, 3), round(y_floor_right, 3), round(x_next, 3), round(h_um, 3)))
+                x = x_next
+    else:
+        raise ValueError(f"unsupported corner_bevel corner {corner!r}")
+    return boxes
+
+
 def write_macro(cell: str, shapes: dict[str, db.Region], size_px: tuple[int, int],
                 pixel_um: float, margin_um: float, outdir: Path,
                 size_um: tuple[float, float] | None = None,
