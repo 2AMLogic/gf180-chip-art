@@ -1,0 +1,150 @@
+{
+  "cell": "gf180_chip_art__deepai_200",
+  "gds": "gf180_chip_art__deepai_200.gds",
+  "grating_tuning": [
+    {
+      "angle": 90,
+      "colour": "#9838ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.484,
+      "wavelength_nm": 419.0
+    },
+    {
+      "angle": 90,
+      "colour": "#6c40ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.527,
+      "wavelength_nm": 456.0
+    },
+    {
+      "angle": 90,
+      "colour": "#3870ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.543,
+      "wavelength_nm": 470.0
+    },
+    {
+      "angle": 90,
+      "colour": "#10a8ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.553,
+      "wavelength_nm": 479.0
+    },
+    {
+      "angle": 90,
+      "colour": "#00d4ff",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.56,
+      "wavelength_nm": 485.0
+    },
+    {
+      "angle": 90,
+      "colour": "#00f0d0",
+      "layer": "Metal1",
+      "order": 1,
+      "other_visible_orders": [],
+      "pitch_um": 0.575,
+      "wavelength_nm": 498.0
+    },
+    {
+      "colour": "#18b8ff",
+      "halftone_cell_um": 1.111,
+      "layer": "Metal2",
+      "order": 2,
+      "other_visible_orders": [],
+      "wavelength_nm": 481.0
+    }
+  ],
+  "ink_pixels": {
+    "background": 47054,
+    "band-0": 15946,
+    "band-1": 12614,
+    "band-2": 5274,
+    "band-3": 8324,
+    "band-4": 4726,
+    "band-5": 1447,
+    "contour-glow": 44013,
+    "pixel-mirror": 1088,
+    "pixel-sparkle": 634
+  },
+  "layers": [
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.4913,
+      "layer": "Metal1",
+      "patterns": {
+        "grating 0.485 um pitch, 0.240 um lines, 90 deg": 15946,
+        "grating 0.525 um pitch, 0.265 um lines, 90 deg": 12614,
+        "grating 0.545 um pitch, 0.270 um lines, 90 deg": 5274,
+        "grating 0.555 um pitch, 0.275 um lines, 90 deg": 8324,
+        "grating 0.560 um pitch, 0.280 um lines, 90 deg": 4726,
+        "grating 0.575 um pitch, 0.285 um lines, 90 deg": 1447,
+        "posts 0.380 um on 0.660 um": 634
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 0.3889,
+      "layer": "Metal2",
+      "patterns": {
+        "halftone 20% (dots 0.495 um on 1.110 um)": 13034,
+        "halftone 40% (dots 0.700 um on 1.110 um)": 10021,
+        "halftone 60% (holes 0.700 um on 1.110 um)": 7049
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    },
+    {
+      "area_removed_by_legaliser_um2": 0.0,
+      "coverage_of_used_area": 1.0,
+      "layer": "Metal5",
+      "patterns": {
+        "solid": 1088
+      },
+      "polygons_removed_by_legaliser": 0,
+      "slot_cuts": 0
+    }
+  ],
+  "passivation_assumed_nm": [
+    500.0,
+    600.0
+  ],
+  "pixel_um": 0.5,
+  "pixels": [
+    392,
+    360
+  ],
+  "previews": [
+    {
+      "exposure_gain": 1.0,
+      "file": "gf180_chip_art__deepai_200.preview-0.png",
+      "view": "bright field"
+    },
+    {
+      "exposure_gain": 63.12,
+      "file": "gf180_chip_art__deepai_200.preview-1.png",
+      "view": "oblique 60 deg, azimuth 0 deg, NA 0.05"
+    },
+    {
+      "exposure_gain": 680.66,
+      "file": "gf180_chip_art__deepai_200.preview-2.png",
+      "view": "oblique 60 deg, azimuth 90 deg, NA 0.05"
+    }
+  ],
+  "size_um": [
+    200.0,
+    200.0
+  ]
+}

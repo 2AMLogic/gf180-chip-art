@@ -1,0 +1,38 @@
+# DeepAI dolphin-and-pixel mark (deepai.org) for DeepAI's Svalbard GF180MCU dies.
+# Not covered by this repository's Apache licence: see NOTICE in this folder.
+name: deepai
+image: source/deepai_key.png
+cell: gf180_chip_art__deepai
+pixel_um: 0.5
+resample: nearest
+crop: auto
+threshold: 0.02
+margin_um: 2.0
+variants:
+  "140": {size_um: [140, 140]}
+  "166":
+    size_um: [166, 142]
+    source_size_um: [138, 138]
+    tight_ink_crop: true
+    corner_bevel: {corner: se, max_y_minus_x: 113.0, step_um: 2.0}
+  "200": {size_um: [200, 200]}
+
+views:
+  - {mode: brightfield}
+  - {mode: oblique, elevation: 60, azimuth: 0}
+  - {mode: oblique, elevation: 60, azimuth: 90}
+
+inks:
+  - {name: band-0, match: ["#9838ff"], layers: {Metal1: {grating: {colour: "#9838ff", angle: 90, duty: 0.5}}}}
+  - {name: band-1, match: ["#6c40ff"], layers: {Metal1: {grating: {colour: "#6c40ff", angle: 90, duty: 0.5}}}}
+  - {name: band-2, match: ["#3870ff"], layers: {Metal1: {grating: {colour: "#3870ff", angle: 90, duty: 0.5}}}}
+  - {name: band-3, match: ["#10a8ff"], layers: {Metal1: {grating: {colour: "#10a8ff", angle: 90, duty: 0.5}}}}
+  - {name: band-4, match: ["#00d4ff"], layers: {Metal1: {grating: {colour: "#00d4ff", angle: 90, duty: 0.5}}}}
+  - {name: band-5, match: ["#00f0d0"], layers: {Metal1: {grating: {colour: "#00f0d0", angle: 90, duty: 0.5}}}}
+  - {name: pixel-mirror, match: ["#f0f0f0"], layers: {Metal5: solid}}
+  - {name: pixel-sparkle, match: ["#fff0a0"], layers: {Metal1: {posts: {pitch: 0.66}}}}
+  - name: contour-glow
+    match: ["#050b1c", "#0a1638", "#102256", "#163078", "#1c409c"]
+    layers:
+      Metal2: {halftone: luma, levels: 5, range: [0.05, 0.34], cell: {colour: "#18b8ff", order: 2}}
+  - {name: background, match: ["#000000"], layers: {}}
