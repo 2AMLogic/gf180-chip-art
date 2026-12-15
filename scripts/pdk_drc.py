@@ -13,10 +13,13 @@ macro: metal, COMP and poly coverage, and the requirement that open areas be
 filled with dummy COMP (DCF.1a). On a lone, mostly empty artwork macro they
 always fire, as they do on the template's own logo; on the die the flow's
 fill meets them and precheck checks them. So the deck is also run on a
-control cell: the same outline and boundary layers with nothing drawn. A
-finding counts against the artwork when its rule fires more often on the
-artwork than on the control. Rules the control alone explains are listed,
-never hidden.
+control cell: the same outline and boundary layers with nothing drawn. For
+those nine rules, ``DIE_RULES``, a finding counts against the artwork when
+its rule fires more often on the artwork than on the control. No other rule
+is subtracted: it counts in full wherever the artwork fires it, and its
+firing on the control at all fails the run too, since an empty macro
+explains nothing else and a control that trips it is no baseline. Rules the
+control alone explains are listed, never hidden.
 """
 
 import os
@@ -30,6 +33,16 @@ from pathlib import Path
 import klayout.db as db
 
 BOUNDARY_LAYERS = [(0, 0), (152, 5)]
+DIE_RULES = frozenset({"DCF.1a", "DCF.1b", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3", "PL.8"})
+
+
+def read_report(report: Path) -> tuple[Counter, dict]:
+    """Per-rule finding counts, and each rule's description, from a .lyrdb."""
+    root = ET.parse(report).getroot()
+    counts = Counter(item.findtext("category").strip("'") for item in root.iter("item"))
+    desc = {c.findtext("name").strip("'"): " ".join((c.findtext("description") or "").split())
+            for c in root.iter("category") if c.findtext("name")}
+    return counts, desc
 
 
 def run_deck(deck: Path, gds: Path, report: Path) -> tuple[Counter, dict]:
@@ -40,11 +53,7 @@ def run_deck(deck: Path, gds: Path, report: Path) -> tuple[Counter, dict]:
     proc = subprocess.run(cmd, stdout=subprocess.DEVNULL)
     if proc.returncode != 0 or not report.exists():
         raise SystemExit(f"DRC run failed on {gds.name} (exit {proc.returncode})")
-    root = ET.parse(report).getroot()
-    counts = Counter(item.findtext("category").strip("'") for item in root.iter("item"))
-    desc = {c.findtext("name").strip("'"): " ".join((c.findtext("description") or "").split())
-            for c in root.iter("category") if c.findtext("name")}
-    return counts, desc
+    return read_report(report)
 
 
 def control_for(gds: Path, out: Path) -> None:
@@ -63,6 +72,19 @@ def control_for(gds: Path, out: Path) -> None:
     ly.write(str(out))
 
 
+def verdict(art: Counter, ctl: Counter) -> tuple[Counter, list[str]]:
+    """The findings the artwork is answerable for, per rule, and the rules
+    beyond ``DIE_RULES`` that the control fires."""
+    hard = Counter()
+    for rule, n in art.items():
+        if rule in DIE_RULES:
+            n -= ctl.get(rule, 0)
+        if n > 0:
+            hard[rule] = n
+    unexpected = sorted(rule for rule, n in ctl.items() if n > 0 and rule not in DIE_RULES)
+    return hard, unexpected
+
+
 def main() -> int:
     gds = Path(sys.argv[1]).resolve()
     deck = Path(os.environ["PDK_ROOT"]) / "gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
@@ -70,16 +92,23 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         ctl_gds = Path(tmp) / gds.name
         control_for(gds, ctl_gds)
-        ctl, _ = run_deck(deck, ctl_gds, Path(tmp) / "control.lyrdb")
-    hard = {r: n - ctl.get(r, 0) for r, n in art.items() if n > ctl.get(r, 0)}
+        ctl, ctl_desc = run_deck(deck, ctl_gds, Path(tmp) / "control.lyrdb")
+    hard, unexpected = verdict(art, ctl)
     for rule, n in sorted(hard.items()):
         print(f"  {rule}: {n}  -- {desc.get(rule, '')}")
-    if ctl:
+    for rule in unexpected:
+        print(f"  {rule}: {ctl[rule]} on the empty control, not a whole-die fill or coverage rule"
+              f"  -- {desc.get(rule) or ctl_desc.get(rule, '')}")
+    explained = {r: n for r, n in ctl.items() if n > 0 and r in DIE_RULES}
+    if explained:
         print("  also on the empty control (die-level fill and coverage rules): "
-              + ", ".join(f"{r} x{n}" for r, n in sorted(ctl.items())))
+              + ", ".join(f"{r} x{n}" for r, n in sorted(explained.items())))
     total = sum(hard.values())
-    print(f"{gds.name}: {total} violation(s) caused by the artwork")
-    return 1 if total else 0
+    summary = f"{gds.name}: {total} violation(s) caused by the artwork"
+    if unexpected:
+        summary += f", and {len(unexpected)} unexpected rule(s) on the empty control"
+    print(summary)
+    return 1 if total or unexpected else 0
 
 
 if __name__ == "__main__":
