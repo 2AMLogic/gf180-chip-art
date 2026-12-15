@@ -1,4 +1,4 @@
-# wafer.space v2 corner mark: 9-band rainbow diffraction rocket + solid 0.770 um deep-ruby wafer boxes.
+# wafer.space v2 corner mark: 9-band rainbow diffraction rocket + deep-ruby wafer boxes filled with a 0.770 um Metal1 grating.
 # The wafer.space logo is wafer.space's mark, not covered by this repository's Apache licence: see NOTICE.
 name: wafer_space_v2
 image: source/wafer_space_v2_key.png
@@ -23,6 +23,13 @@ views:
   - {mode: oblique, elevation: 60, azimuth: 90}
 
 inks:
+  # tiles-deep-ruby and rocket-rb-8 give a literal pitch instead of a colour.
+  # optics.dominant_wavelength maps both #b80010 and #c80010 to the same 613 nm, so `colour:` would
+  # tune the wafer dies and the rocket tip to the same 0.708 um pitch; the literal pitches put the
+  # first order deeper into the red. Model prediction, not a measurement: under the design view (the
+  # first oblique entry in `views:` above, elevation 60, azimuth 0) a 90 deg Metal1 grating sends
+  # lambda = pitch * sin(60 deg) to the camera, so 0.770 um (0.385 um lines and spaces) gives 667 nm
+  # in the first order, and the second order, 333 nm, is outside the visible band.
   - {name: tiles-deep-ruby, match: ["#b80010"], layers: {Metal1: {grating: {pitch: 0.770, angle: 90, duty: 0.5}}}}
   - {name: rocket-rb-0, match: ["#8820ff"], layers: {Metal1: {grating: {colour: "#8820ff", angle: 90}}}}
   - {name: rocket-rb-1, match: ["#4040ff"], layers: {Metal1: {grating: {colour: "#4040ff", angle: 90}}}}
@@ -32,6 +39,9 @@ inks:
   - {name: rocket-rb-5, match: ["#90ff18"], layers: {Metal1: {grating: {colour: "#90ff18", angle: 90}}}}
   - {name: rocket-rb-6, match: ["#ffd810"], layers: {Metal1: {grating: {colour: "#ffd810", angle: 90}}}}
   - {name: rocket-rb-7, match: ["#ff7000"], layers: {Metal1: {grating: {colour: "#ff7000", angle: 90}}}}
+  # Literal pitch for the reason given at tiles-deep-ruby. Model prediction at the same design view:
+  # 0.760 um (0.380 um lines and spaces) gives 658 nm in the first order, and the second order,
+  # 329 nm, is outside the visible band.
   - {name: rocket-rb-8, match: ["#c80010"], layers: {Metal1: {grating: {pitch: 0.760, angle: 90, duty: 0.5}}}}
   - {name: porthole, match: ["#c8c8c8"], layers: {Metal5: solid}}
   - {name: planet, match: ["#3070ff"], layers: {Metal1: {grating: {colour: "#1888ff", angle: 90}}}}
