@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate source/wafer_space_v2_key.png (9-band rainbow rocket + solid deep-ruby wafer dies)."""
+"""Generate source/wafer_space_v2_key.png (9-band rainbow rocket + deep-ruby wafer dies filled with a 0.770 um grating)."""
 
 from pathlib import Path
 import numpy as np

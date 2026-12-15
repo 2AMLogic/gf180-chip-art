@@ -1,8 +1,20 @@
 The DeepAI name and dolphin-and-pixel logo are marks of DeepAI, Inc. (deepai.org).
 
-source/deepai.svg is the vector mark used to fabricate die corner identification
-on DeepAI's Svalbard GF180MCU chips (deepai-org/svalbard). Everything in this
+source/deepai.svg is the site-header logo of https://deepai.org/: the inline SVG
+in that page's logo link, whose two <path> elements it reproduces path for path
+(checked against the page as served on 2026-12-15; only the tag serialisation
+differs). It is the vector mark used to fabricate die corner identification on
+DeepAI's Svalbard GF180MCU chips (deepai-org/svalbard). Everything in this
 folder is derived from it solely for that silicon die identification.
+
+No upstream licence covers it. deepai-org/svalbard does not contain the file:
+at commit 293e78355819788574b0e38f81a814b8b2ddda31 (2026-12-15), as at every
+earlier commit on main, no path in it is named for the mark. That repository
+has no repository-level licence either, only Apache-2.0 LICENSE files inside
+individual analog blocks and bootpath models. The deepai.org page the file was
+taken from reserves all rights, states that the Dolphin Design is copyright
+2023 Deep AI, Inc., and names DEEPAI and the Dolphin Design as registered
+trademarks of Deep AI, Inc.
 
 This repository's Apache License 2.0 does not cover the DeepAI mark or grant
 any trademark rights in the DeepAI name or logo: see Apache-2.0 section 6.
