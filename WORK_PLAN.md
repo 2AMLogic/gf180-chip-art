@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-15T19:50:15Z (snapshot; compare against live labels)_
+_Generated: 2026-12-15T23:05:34Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -42,7 +42,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#8**: docs: pin art/deepai/NOTICE provenance and record the v2 literal-pitch wavelengths
+- **#12**: drc: restrict pdk_drc.py control subtraction to expected whole-die fill/coverage rules and add unit tests
 
 ## PRs Awaiting Review
 
@@ -60,7 +60,7 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#8**: docs: pin art/deepai/NOTICE provenance and record the v2 literal-pitch wavelengths *(curated)*
+- **#12**: drc: restrict pdk_drc.py control subtraction to expected whole-die fill/coverage rules and add unit tests *(curated)*
 
 ## Proposed (Architect / Hermit)
 
