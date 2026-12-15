@@ -1,0 +1,44 @@
+# wafer.space v2 corner mark: 9-band rainbow diffraction rocket + solid 0.770 um deep-ruby wafer boxes.
+# The wafer.space logo is wafer.space's mark, not covered by this repository's Apache licence: see NOTICE.
+name: wafer_space_v2
+image: source/wafer_space_v2_key.png
+cell: gf180_chip_art__wafer_space_v2
+pixel_um: 0.5
+resample: nearest
+crop: auto
+threshold: 0.02
+margin_um: 2.0
+variants:
+  "140": {size_um: [140, 140]}
+  "171":
+    size_um: [171, 142]
+    source_size_um: [172, 172]
+    tight_ink_crop: true
+    corner_bevel: {corner: nw, max_x_minus_y: 140.0, step_um: 2.0}
+  "200": {size_um: [200, 200]}
+
+views:
+  - {mode: brightfield}
+  - {mode: oblique, elevation: 60, azimuth: 0}
+  - {mode: oblique, elevation: 60, azimuth: 90}
+
+inks:
+  - {name: tiles-deep-ruby, match: ["#b80010"], layers: {Metal1: {grating: {pitch: 0.770, angle: 90, duty: 0.5}}}}
+  - {name: rocket-rb-0, match: ["#8820ff"], layers: {Metal1: {grating: {colour: "#8820ff", angle: 90}}}}
+  - {name: rocket-rb-1, match: ["#4040ff"], layers: {Metal1: {grating: {colour: "#4040ff", angle: 90}}}}
+  - {name: rocket-rb-2, match: ["#0090ff"], layers: {Metal1: {grating: {colour: "#0090ff", angle: 90}}}}
+  - {name: rocket-rb-3, match: ["#00d8ff"], layers: {Metal1: {grating: {colour: "#00d8ff", angle: 90}}}}
+  - {name: rocket-rb-4, match: ["#00f498"], layers: {Metal1: {grating: {colour: "#00f498", angle: 90}}}}
+  - {name: rocket-rb-5, match: ["#90ff18"], layers: {Metal1: {grating: {colour: "#90ff18", angle: 90}}}}
+  - {name: rocket-rb-6, match: ["#ffd810"], layers: {Metal1: {grating: {colour: "#ffd810", angle: 90}}}}
+  - {name: rocket-rb-7, match: ["#ff7000"], layers: {Metal1: {grating: {colour: "#ff7000", angle: 90}}}}
+  - {name: rocket-rb-8, match: ["#c80010"], layers: {Metal1: {grating: {pitch: 0.760, angle: 90, duty: 0.5}}}}
+  - {name: porthole, match: ["#c8c8c8"], layers: {Metal5: solid}}
+  - {name: planet, match: ["#3070ff"], layers: {Metal1: {grating: {colour: "#1888ff", angle: 90}}}}
+  - {name: orbit, match: ["#ffb030"], layers: {Metal1: {grating: {colour: "#00e8d8", angle: 90}}}}
+  - {name: star, match: ["#fff0a0"], layers: {Metal1: {posts: {pitch: 0.66}}}}
+  - name: glow
+    match: ["#05102a", "#0a1a48", "#10286a", "#14328c"]
+    layers:
+      Metal2: {halftone: luma, levels: 5, range: [0.03, 0.22], cell: {colour: "#3070ff", order: 2}}
+  - {name: background, match: ["#000000"], layers: {}}
