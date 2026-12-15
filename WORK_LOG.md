@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-15
 
+- **PR #10**: docs: pin deepai provenance and record v2 literal-pitch wavelengths
+- **Issue #8** (closed): docs: pin art/deepai/NOTICE provenance and record the v2 literal-pitch wavelengths
 - **PR #7**: feat(art): add wafer_space_v2 (rainbow rocket + deep-ruby dies) and deepai corner artwork
 
 ### 2026-12-08
