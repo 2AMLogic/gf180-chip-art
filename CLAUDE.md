@@ -38,8 +38,9 @@ wafer.space template's own logo, so a die integrates it as a pinned macro.
   outputs: CI rebuilds them and fails on any byte difference in GDS, LEF,
   Verilog or Liberty.
 - **Mind the licence split.** Everything is Apache-2.0 except the marks:
-  `art/owl/` (Two AM Logic) and `art/wafer_space/` (wafer.space's logo,
-  derived from the template's Apache-2.0 image), each under its own NOTICE.
+  `art/owl/` (Two AM Logic), `art/wafer_space/` and `art/wafer_space_v2/`
+  (wafer.space's logo, derived from the template's Apache-2.0 image) and
+  `art/deepai/` (DeepAI, Inc.), each under its own NOTICE.
   Never copy a mark into examples, tests or other artwork, and never
   relicense one.
 - Spec changes go through `spec/` with a decision record. Agents do not relax

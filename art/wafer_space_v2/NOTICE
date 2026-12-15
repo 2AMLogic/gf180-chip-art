@@ -1,6 +1,7 @@
 The wafer.space name and logo are marks of wafer.space.
 
-make_source.py derives source/wafer_space_v2_key.png from the logo image
+make_source.py derives source/wafer_space_v2_key.png from
+../wafer_space/source/wafer_space_key.png, itself derived from the logo image
 shipped in the wafer.space GF180MCU project template
 (github.com/wafer-space/gf180mcu-project-template,
 ip/gf180mcu_ws_ip__logo/image/wafer_space_logo.png, at commit

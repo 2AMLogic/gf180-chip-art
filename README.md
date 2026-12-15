@@ -209,7 +209,7 @@ starts the reviews over.
 
 ```
 src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, builder, CLI
-art/                 artwork specs and committed macros (art/owl and art/wafer_space are marks: see each NOTICE)
+art/                 artwork specs and committed macros (art/owl, art/wafer_space, art/wafer_space_v2 and art/deepai are marks: see each NOTICE)
 scripts/             PDK DRC runner used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks
@@ -221,6 +221,9 @@ WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide 
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE) — except `art/owl/`, a Two AM
-Logic mark under its own [NOTICE](art/owl/NOTICE), and `art/wafer_space/`,
-derived from the wafer.space template's Apache-2.0 logo image, whose mark
-belongs to wafer.space ([NOTICE](art/wafer_space/NOTICE)).
+Logic mark under its own [NOTICE](art/owl/NOTICE); `art/wafer_space/` and
+`art/wafer_space_v2/`, derived from the wafer.space template's Apache-2.0
+logo image, whose mark belongs to wafer.space
+([NOTICE](art/wafer_space/NOTICE), [NOTICE](art/wafer_space_v2/NOTICE)); and
+`art/deepai/`, a DeepAI, Inc. mark under its own
+[NOTICE](art/deepai/NOTICE).

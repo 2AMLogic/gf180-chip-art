@@ -15,6 +15,6 @@ predicted-appearance previews. Rebuild with `chip-art build <folder>/<name>.yaml
   `make_source.py` makes its key image. The mark is wafer.space's: see `wafer_space/NOTICE`.
 - `wafer_space_v2/` — v2 colourway of the template's wafer.space logo (9-band
   rainbow diffraction rocket and solid 0.770 µm deep-ruby wafer dies), 140/171/200 µm.
-  See `wafer_space_v2/NOTICE`.
+  **Not Apache-2.0:** the mark is wafer.space's: see `wafer_space_v2/NOTICE`.
 - `deepai/` — the DeepAI dolphin-and-pixel mark from `source/deepai.svg` for
   DeepAI's Svalbard GF180MCU dies, 140/166/200 µm. **Not Apache-2.0:** see `deepai/NOTICE`.
