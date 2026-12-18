@@ -40,9 +40,10 @@ CI's run of the PDK's own KLayout runset is green on all of them and the result 
 recorded. That run compares each macro with an empty cell of the same
 outline. On any lone macro the empty cell trips nine whole-die fill and
 coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4, MT.3, PL.8), which the die's
-fill meets. A finding counts against the artwork only when it goes beyond
-the control's. The cells are floating metal with no nets, so LVS has nothing to
-compare.
+fill meets. For these nine rules, only counts above the control's count against
+the artwork. All other findings count in full, and any unexpected rule on the
+control fails the check. The cells are floating metal with no nets, so LVS has
+nothing to compare.
 
 **What is not here yet, on purpose:**
 
@@ -190,7 +191,7 @@ using gf180mcu, not just this repo.
 
 | Parameter | Target | Stretch |
 |---|---|---|
-| PDK DRC, every committed macro (KLayout runset, variant D) | 0 findings beyond an empty cell of the same outline | |
+| PDK DRC, every committed macro (KLayout runset, variant D) | 0 artwork violations after the nine whole-die control adjustments, with no unexpected control findings | |
 | Legaliser removals, committed artwork and randomized mixtures | 0 polygons | |
 | Rebuild reproducibility (GDS, LEF, .v, .lib) | byte-identical | |
 | Layers used | Metal1–Metal5 drawn, 0/0 boundary, 152/5 PMNDMY; no vias, no nets | front-end layers with full DRC coverage |
