@@ -10,6 +10,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-17
+
+- **PR #17**: Bump Repo Skills 0.28.1 -> 0.29.20
+
 ### 2026-12-15
 
 - **PR #14**: fix(drc): subtract only the nine whole-die rules from the control
