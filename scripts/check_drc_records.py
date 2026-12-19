@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Check the latest pinned DRC evidence for each committed macro, offline."""
+"""Check the latest pinned DRC evidence for each committed macro: offline, or
+the rows a live deck run wrote against the committed records (``--live``)."""
 
+import argparse
 import hashlib
 import json
 import sys
@@ -8,6 +10,31 @@ from pathlib import Path
 
 import yaml
 from pdk_drc import DECK, DIE_RULES, REPO_ROOT, VARIANT, verdict
+
+LEDGER = Path("layout/pdk-drc.jsonl")
+COMPARED = ("top_cell", "deck", "variant", "artwork_counts", "control_counts",
+            "artwork_violations", "unexpected_control_rules", "verdict")
+
+
+def record_key(row: dict) -> tuple:
+    """What a record is matched on: the macro's path, GDS hash and both pins."""
+    return row["gds"], row["sha256"], row["pdk_commit"], row["klayout_version"]
+
+
+def load_ledger(ledger: Path) -> dict | None:
+    """The last record for each key, or None when a line is not a record
+    (reported on stderr)."""
+    latest = {}
+    if ledger.exists():
+        with ledger.open(encoding="utf-8") as records:
+            for number, line in enumerate(records, 1):
+                try:
+                    row = json.loads(line)
+                    latest[record_key(row)] = row
+                except (ValueError, KeyError, TypeError) as exc:
+                    print(f"{ledger}:{number}: invalid record ({exc})", file=sys.stderr)
+                    return None
+    return latest
 
 
 def clean_record(row: dict) -> bool:
@@ -29,17 +56,9 @@ def clean_record(row: dict) -> bool:
 
 def check_records(root: Path) -> int:
     pins = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())["env"]
-    ledger = root / "layout/pdk-drc.jsonl"
-    latest = {}
-    if ledger.exists():
-        with ledger.open(encoding="utf-8") as records:
-            for number, line in enumerate(records, 1):
-                try:
-                    row = json.loads(line)
-                    latest[row["gds"], row["sha256"], row["pdk_commit"], row["klayout_version"]] = row
-                except (ValueError, KeyError, TypeError) as exc:
-                    print(f"{ledger}:{number}: invalid record ({exc})", file=sys.stderr)
-                    return 1
+    latest = load_ledger(root / LEDGER)
+    if latest is None:
+        return 1
 
     failed = False
     for gds in sorted(root.glob("art/*/build/*.gds")):
@@ -55,5 +74,59 @@ def check_records(root: Path) -> int:
     return int(failed)
 
 
+def differing(was: dict, now: dict) -> tuple[dict, dict]:
+    """The entries of two count dicts that the other does not repeat."""
+    return ({rule: n for rule, n in was.items() if now.get(rule) != n},
+            {rule: n for rule, n in now.items() if was.get(rule) != n})
+
+
+def compare_live(committed: dict | None, live: dict) -> list[str]:
+    """Why the row a live deck run wrote does not reproduce the committed
+    record for the same GDS bytes and pins: one line per differing field,
+    none when it does."""
+    if committed is None:
+        missing = (f"{live['gds']}: no committed DRC record for SHA-256 {live['sha256']}, "
+                   f"PDK commit {live['pdk_commit']} and KLayout {live['klayout_version']}")
+        return [missing]
+    lines = []
+    for field in COMPARED:
+        was, now = committed.get(field), live.get(field)
+        if was == now:
+            continue
+        if isinstance(was, dict) and isinstance(now, dict):
+            was, now = differing(was, now)
+        lines.append(f"{live['gds']}: {field} differs (committed {was!r}, live {now!r})")
+    return lines
+
+
+def check_live(ledger: Path, live: Path) -> int:
+    """Match each row a deck run appended to ``live`` against the last
+    committed record with the same key."""
+    committed = load_ledger(ledger)
+    rows = load_ledger(live)
+    if committed is None or rows is None:
+        return 1
+    if not rows:
+        print(f"{live}: no live DRC records to compare", file=sys.stderr)
+        return 1
+    failed = False
+    for row in rows.values():
+        for line in compare_live(committed.get(record_key(row)), row):
+            print(line, file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Check the committed PDK DRC records.")
+    parser.add_argument("--live", type=Path, metavar="JSONL",
+                        help="compare the rows a deck run appended to this file (--summary) with the "
+                             "committed records")
+    args = parser.parse_args()
+    if args.live is None:
+        return check_records(REPO_ROOT)
+    return check_live(REPO_ROOT / LEDGER, args.live)
+
+
 if __name__ == "__main__":
-    sys.exit(check_records(REPO_ROOT))
+    sys.exit(main())

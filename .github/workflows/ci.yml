@@ -74,9 +74,11 @@ jobs:
       - name: Full PDK DRC deck on every committed macro (with empty-cell control)
         run: |
           rc=0
+          live="$RUNNER_TEMP/live-drc.jsonl"
           for gds in art/*/build/*.gds; do
-            PDK_ROOT=~/pdk python3 scripts/pdk_drc.py "$gds" || rc=1
+            PDK_ROOT=~/pdk python3 scripts/pdk_drc.py "$gds" --summary "$live" || rc=1
           done
+          python3 scripts/check_drc_records.py --live "$live" || rc=1
           exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
