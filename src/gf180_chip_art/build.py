@@ -94,6 +94,7 @@ def write_macro(cell: str, shapes: dict[str, db.Region], size_px: tuple[int, int
     gds_path = outdir / f"{cell}.gds"
     opts = db.SaveLayoutOptions()
     opts.gds2_write_timestamps = False  # reproducible bytes
+    opts.gds2_max_vertex_count = pdk.GDS2_MAX_VERTEX_COUNT  # every XY record fits a signed length
     ly.write(str(gds_path), opts)
 
     wu, hu = w * pdk.DBU_UM, h * pdk.DBU_UM

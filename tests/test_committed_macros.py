@@ -1,12 +1,14 @@
 """The macros committed under art/*/build/, held to what spec/target-spec.md
-says scores rows T2, T4 and T5, to the README's macro table and to their
-current PDK DRC records. Each check reads the committed files themselves, in
-CI's ``pytest -q``, and each has a negative control on a synthetic macro in
-tmp_path that fails for that one defect."""
+says scores rows T2, T4 and T5, to the README's macro table, to their current
+PDK DRC records and to the GDSII record bound in pdk.py. Each check reads the
+committed files themselves, in CI's ``pytest -q``, and each has a negative
+control on a synthetic macro in tmp_path that fails for that one defect."""
 
 import hashlib
 import json
+import math
 import re
+import struct
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -26,6 +28,7 @@ T4_LAYERS = frozenset({(0, 0), (152, 5), (34, 0), (36, 0), (42, 0), (46, 0), (81
 REMOVED = {"polygons_removed_by_legaliser": 0, "area_removed_by_legaliser_um2": 0.0}
 OWL_SIZES = {"owl_140": (140, 140), "owl_200": (200, 200), "owl_300": (300, 300)}
 STAIRCASE = {"owl_166", "wafer_space_171", "wafer_space_v2_171", "deepai_166", "corner_swatch"}
+_XY_RECORD = 0x10
 COMMITTED = sorted(REPO.glob("art/*/build/*.gds"))
 CELL = PREFIX + "probe"
 
@@ -243,6 +246,34 @@ def _gds_problems(cell: str, ly: db.Layout, staircase: bool) -> list[str]:
     return problems
 
 
+def _records(gds: Path) -> list[tuple[int, int]]:
+    """Every record of a GDS as the stream holds it, in order: (record type,
+    length in bytes with the four header bytes included)."""
+    data = gds.read_bytes()
+    out, pos = [], 0
+    while pos < len(data):
+        length, kind = struct.unpack_from(">HB", data, pos)
+        assert length >= 4, f"{gds.name}: the record at byte {pos} is shorter than a header"
+        out.append((kind, length))
+        pos += length
+    assert pos == len(data), f"{gds.name}: a record runs past the end of the file"
+    return out
+
+
+def _record_problems(cell: str, gds: Path) -> list[str]:
+    """No record of a GDS is longer than the ``pdk.GDS2_MAX_RECORD_BYTES`` a
+    signed 16-bit record length can hold. KLayout reads a longer one by taking
+    the length as unsigned, so nothing that reads a macro with it would
+    object; a reader that keeps it signed rejects the macro instead."""
+    problems = []
+    for kind, length in _records(gds):
+        if length > pdk.GDS2_MAX_RECORD_BYTES:
+            points = f" ({(length - 4) // 8} points)" if kind == _XY_RECORD else ""
+            problems.append(f"{cell}: record type 0x{kind:02x} is {length} bytes{points}, over the "
+                            f"{pdk.GDS2_MAX_RECORD_BYTES} a signed 16-bit record length can hold")
+    return problems
+
+
 def _lef_problems(cell: str, lef: dict, ly: db.Layout) -> list[str]:
     """Row T4 on the LEF: a BLOCK with no pin that obstructs every metal exactly
     where the GDS has PMNDMY."""
@@ -447,6 +478,11 @@ def test_every_committed_gds_has_a_clean_current_drc_record(records):
     assert _drc_problems(REPO, records) == []
 
 
+@pytest.mark.parametrize("gds", COMMITTED, ids=_short)
+def test_every_record_of_a_committed_gds_fits_a_signed_record_length(gds):
+    assert _record_problems(gds.stem, gds) == []
+
+
 def test_t4_layer_ids_are_what_pdk_holds():
     assert T4_LAYERS == {pdk.PR_BOUNDARY, pdk.PMNDMY, *(m.gds for m in pdk.METALS.values())}
 
@@ -488,6 +524,7 @@ def steps(tmp_path_factory) -> dict[str, Path]:
 
 def test_the_synthetic_macro_passes_every_check(probe, tmp_path):
     assert _removal_problems(CELL, _load(probe["json"]), _drawn(_read(probe["gds"]))) == []
+    assert _record_problems(CELL, probe["gds"]) == []
     assert _size_problems(CELL, probe, (4.0, 3.0)) == []
     assert _t4_problems(CELL, probe, staircase=False) == []
     assert _inventory_problems(tmp_path, {"probe": (4.0, 3.0)}) == []
@@ -889,3 +926,67 @@ def test_a_drc_record_for_another_cell_fails(probe, records, tmp_path):
     _record(tmp_path, records, probe["gds"], pins, top_cell="other")
     path = probe["gds"].relative_to(tmp_path).as_posix()
     assert _drc_problems(tmp_path, records) == [f"{path}: DRC record is for top cell other, not {CELL}"]
+
+
+def _star(vertices: int) -> db.Polygon:
+    """A star-shaped polygon of radius 10 um, centred at (10, 10) um, with
+    exactly ``vertices`` vertices, an even number."""
+    return db.Polygon([
+        db.Point(10000 + round((10000 if i % 2 == 0 else 5000) * math.cos(2 * math.pi * i / vertices)),
+                 10000 + round((10000 if i % 2 == 0 else 5000) * math.sin(2 * math.pi * i / vertices)))
+        for i in range(vertices)])
+
+
+def _star_macro(out: Path, star: db.Polygon) -> tuple[Path, db.Layout]:
+    """A macro as ``write_macro`` writes it with ``star`` on Metal1, inside a
+    20 x 20 um cell: its GDS, and that GDS as KLayout reads it."""
+    write_macro(CELL, {"Metal1": db.Region(star)}, (40, 40), 0.5, 1.0, out)
+    gds = out / f"{CELL}.gds"
+    return gds, _read(gds)
+
+
+def _xy_lengths(gds: Path) -> list[int]:
+    return [length for kind, length in _records(gds) if kind == _XY_RECORD]
+
+
+def test_the_vertex_bound_is_the_largest_whose_record_fits_a_signed_length():
+    """KLayout ends a polygon's XY record by repeating its first point, so one
+    vertex more than the bound would make that record too long."""
+    record = 4 + 8 * (pdk.GDS2_MAX_VERTEX_COUNT + 1)
+    assert record <= pdk.GDS2_MAX_RECORD_BYTES < record + 8
+
+
+def test_a_polygon_at_the_vertex_bound_is_written_whole(tmp_path):
+    """A polygon with exactly the bound's vertices is the largest one
+    ``write_macro`` writes in one piece."""
+    star = _star(pdk.GDS2_MAX_VERTEX_COUNT)
+    gds, ly = _star_macro(tmp_path / "art" / "probe" / "build", star)
+    assert _record_problems(CELL, gds) == []
+    assert _region(ly, pdk.layer("Metal1").gds).count() == 1
+    assert max(_xy_lengths(gds)) == 4 + 8 * (pdk.GDS2_MAX_VERTEX_COUNT + 1)
+
+
+def test_a_polygon_over_the_vertex_bound_is_split_without_losing_any_of_it(tmp_path):
+    """``write_macro`` writes a polygon with two vertices too many as pieces,
+    each inside the bound, whose union is the polygon."""
+    star = _star(pdk.GDS2_MAX_VERTEX_COUNT + 2)
+    gds, ly = _star_macro(tmp_path / "art" / "probe" / "build", star)
+    assert _record_problems(CELL, gds) == []
+    drawn = _region(ly, pdk.layer("Metal1").gds)
+    assert drawn.count() > 1
+    margin = pdk.snap(1.0)
+    assert (drawn ^ db.Region(star).transformed(db.Trans(margin, margin))).is_empty()
+
+
+def test_a_gds_whose_polygon_overruns_the_vertex_bound_fails(tmp_path):
+    """Written with the writer's default options, as ``write_macro`` wrote
+    before it set the bound: the polygon is one record no signed length can hold."""
+    gds = tmp_path / f"{CELL}.gds"
+    ly = db.Layout()
+    ly.dbu = pdk.DBU_UM
+    ly.create_cell(CELL).shapes(ly.layer(*pdk.layer("Metal1").gds)).insert(_star(pdk.GDS2_MAX_VERTEX_COUNT + 2))
+    ly.write(str(gds))
+    points = pdk.GDS2_MAX_VERTEX_COUNT + 3
+    assert _record_problems(CELL, gds) == [
+        f"{CELL}: record type 0x{_XY_RECORD:02x} is {4 + 8 * points} bytes ({points} points), over the "
+        f"{pdk.GDS2_MAX_RECORD_BYTES} a signed 16-bit record length can hold"]
