@@ -16,7 +16,7 @@ from). Strategies mix freely, pixel by pixel and layer by layer.
 
 ```
 Area (measured, post-layout): not yet measured
-Design stage: spec
+Design stage: layout-DRC-LVS-clean
 ```
 
 <!-- The two fields above are a fixed-location summary a chip-level
@@ -29,7 +29,14 @@ Design stage: spec
 
      Design stage: exactly one token, from this ladder, in order —
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
-     — describing what this repo has produced and recorded evidence for. -->
+     — describing what this repo has produced and recorded evidence for.
+
+     The LVS half of layout-DRC-LVS-clean (decided in #25): LVS is
+     inapplicable only to a floating-metal macro with no nets. Every committed
+     macro here is one, so the rung is met by a clean verdict under the
+     pinned PDK deck, recorded in layout/pdk-drc.jsonl and repeated by CI.
+     No LVS comparison was performed. A macro with a net is not covered: it
+     takes this rung only with an LVS match against its own schematic. -->
 
 The 15 committed macros are listed below. Each GDS filename and top cell
 starts with `gf180_chip_art__`.
@@ -47,14 +54,16 @@ All 15 passed the PDK's own KLayout runset for variant D with zero
 artwork-caused violations and zero unexpected findings on the empty control.
 This runset covers slotting, wide-metal spacing and top-metal rules omitted
 by the curated `klt drc --deck gf180mcu` check. CI checks the committed
-[DRC ledger](layout/pdk-drc.jsonl) and reruns the PDK deck. Advancing the
-design stage requires a green CI deck run and a recorded result for every macro.
+[DRC ledger](layout/pdk-drc.jsonl) and reruns the PDK deck. On that evidence
+the design stage is `layout-DRC-LVS-clean`: a clean result recorded for every
+macro and repeated by CI.
 
 The control has the same outline as the artwork. For nine whole-die fill
 and coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4, MT.3, PL.8), only
 counts above the control's count against the artwork. All other artwork
 findings count in full, and any other rule firing on the control fails the
-check. The cells are floating metal with no nets, so LVS has nothing to compare.
+check. The cells are floating metal with no nets, so LVS has nothing to
+compare and is inapplicable: no LVS comparison was performed.
 
 **What is not here yet, on purpose:**
 
