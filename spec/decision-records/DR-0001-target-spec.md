@@ -83,10 +83,9 @@ its own DRC coverage; that is the stretch of row T4.
 ## D3. Every vertex on the 5 nm grid, edges only at 0, 45, 90 and 135 degrees
 
 **Decision.** Everything the generator writes has every vertex on the 5 nm
-grid and every edge at 0, 45, 90 or 135 degrees. Patterns are built that way
-rather than repaired afterwards: each one snaps its own dimensions, and the
-legaliser then checks grid and angle with the deck's own primitives, removes
-anything left over and reports the count.
+grid and every edge at 0, 45, 90 or 135 degrees. Each pattern places its
+vertices on that grid. The legaliser then checks grid and angle with the
+deck's own primitives, removes anything left over and reports the count.
 
 **Rationale.** The PDK's deck flags an off-grid vertex (`OFFGRID`) and an edge
 at any other angle (`ACUTE`) on every drawn layer. Snapping at the source
@@ -104,8 +103,14 @@ square ends so no acute corner reaches the edge of a region. In
 
 **Consequences.** A grating can face only four ways. A line at another angle
 can only be approximated by a staircase, which is a roadmap item, not
-something the generator draws today. Widths and pitches land on multiples of
-5 nm, so a rule minimum is rounded up to the grid, never down.
+something the generator draws today. Horizontal and vertical gratings have
+widths and pitches in multiples of 5 nm. For 45° and 135° gratings, the
+intercept `c` of successive centre lines (`y = ±x + c`) advances by a step
+that is a multiple of 10 nm. The perpendicular pitch is that step divided
+by √2. For a desired width `w` (the larger of the requested line width
+and the layer minimum), the generator rounds `w / (2√2)` up to the 5 nm
+grid to get the offset along each axis, `h`. The perpendicular width is
+`2√2 × h`.
 
 ## D4. The 140 µm owl fits a die corner
 

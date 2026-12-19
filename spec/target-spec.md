@@ -43,7 +43,7 @@ rests on.
 | T3 | Rebuild reproducibility (GDS, LEF, .v, .lib) | byte-identical |  | Rebuilding every committed macro from its committed spec (`chip-art build` for each `art/*/*.yaml`, then `chip-art swatch` and `chip-art corner-swatch`) leaves every GDS, LEF, Verilog and Liberty file byte-identical to the committed one. Previews and JSON reports are not compared: they carry floating-point colour and may differ in the last bit. | CI job `test`, step "Committed macros are what the generator makes": `git diff --exit-code` on the GDS, LEF, Verilog and Liberty files after the rebuild. |
 | T4 | Layers used | Metal1–Metal5 drawn, 0/0 boundary, 152/5 PMNDMY; no vias, no nets | front-end layers with full DRC coverage | Each committed macro's GDS carries drawn shapes only on Metal1 (34/0), Metal2 (36/0), Metal3 (42/0), Metal4 (46/0) and Metal5 (81/0), framed by the PR boundary (0/0) and PMNDMY (152/5), with nothing on a via or front-end layer. Its LEF declares an obstruction on every metal and no pin, its Verilog module has no ports and its Liberty cell is empty, so no net can connect to it. The stretch is scored the same way once poly, active and silicide block are drawn, each with a deck-equivalent check in `src/gf180_chip_art/legalize.py` and a clean run of T1. | Scored by reading `src/gf180_chip_art/pdk.py`, which holds the layer list and IDs (`METALS`, `PR_BOUNDARY`, `PMNDMY`), and `src/gf180_chip_art/build.py`, whose `write_macro` emits the geometry and the pinless views, against the committed files in `art/*/build/`. |
 | T5 | Owl macro area | 140 × 140 µm (corner) | 200 and 300 µm (core) | `size_um` reads 140 × 140 µm in `art/owl/build/gf180_chip_art__owl_140.json`. The stretch scores when it reads 200 × 200 µm in `gf180_chip_art__owl_200.json` and 300 × 300 µm in `gf180_chip_art__owl_300.json`. The `SIZE` line of each LEF says the same. | Scored by reading those build JSONs, which `write_macro` in `src/gf180_chip_art/build.py` writes from `size_um` in `art/owl/owl.yaml`. The corner rationale is in the README's "The owl" section and in [DR-0001](decision-records/DR-0001-target-spec.md). |
-| T6 | Distinct colours under one oblique view, measured on silicon | — | ≥ 6 | One oblique photograph of the swatch, or of an artwork, on a finished die shows at least six colours that the record's stated rule tells apart. The count comes from that single view; colours seen under other views are not added to it. | None yet. Unmeasurable before silicon: no artwork has been photographed and `measurements/` does not exist. It would be scored by the record described under "Silicon rows". |
+| T6 | Distinct colours under one oblique view, measured on silicon | — | ≥ 6 | Once the calibration-swatch photograph and its viewing setup are committed, count the colours in one oblique photograph of the swatch or an artwork on silicon. At least six colours in that single view must be distinct under the record's stated rule. | None yet. Unmeasurable before silicon: no artwork has been photographed and `measurements/` does not exist. It would be scored by the record described under "Silicon rows". |
 | T7 | Predicted vs measured hue, swatch gratings | — | within 15 nm dominant wavelength | For each line-grating tile of the swatch, the dominant wavelength measured from a silicon photograph is within 15 nm of what the optics model predicts for the same recipe under the same view. Tiles are matched to recipes by the swatch's tile key. | None yet, as T6. It would be scored by a "Silicon rows" record that pairs each tile's measured wavelength with the model's `dominant_wavelength` for that recipe and view. |
 
 ## Silicon rows
@@ -52,7 +52,10 @@ T6 and T7 are the only rows nothing in this repository can score. Every colour
 in the README and in the build previews is the optics model's prediction, and
 the passivation stack over the top metal is an assumption. Neither row can be
 read as met until the calibration swatch has been photographed on silicon and
-the photograph is committed.
+the photograph and its viewing setup are committed under `measurements/`.
+Once that swatch record exists, T6 takes its count from one oblique
+photograph of either the swatch or an identified artwork. An artwork
+photograph needs its own recorded viewing setup. T7 uses the swatch tiles.
 
 A record that scores one of them is a directory under `measurements/` holding:
 
@@ -78,8 +81,8 @@ A record that scores one of them is a directory under `measurements/` holding:
   built with a keep-out staircase: the four bevelled-corner variants
   (`owl_166`, `wafer_space_171`, `wafer_space_v2_171`, `deepai_166`) and the
   triangular `corner_swatch`.
-- **T5.** `owl_166` is 166 × 122 µm with a bevelled corner: a fifth committed
-  size that this row neither requires nor scores. Both stretch sizes are
+- **T5.** The committed `owl_166` measures 166 × 122 µm and has a bevelled
+  corner. T5 scores only the 140, 200 and 300 µm sizes. Both stretch sizes are
   committed. They stay a stretch because they spend core area.
 
 ## Open at proposal

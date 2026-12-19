@@ -1,10 +1,11 @@
 """The README's target table is a summary of spec/target-spec.md. The two
 must say the same thing, and every spec row must say how it is scored."""
 
-import re
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
+from cmarkgfm import github_flavored_markdown_to_html
 
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
@@ -13,33 +14,20 @@ COMPARED = ("Parameter", "Target", "Stretch")
 SCORED = ("Test condition", "Evidence")
 
 
-def _cells(line: str) -> list[str]:
-    return [cell.strip() for cell in line.strip().strip("|").split("|")]
-
-
 def _table(path: Path, *columns: str) -> tuple[list[str], list[list[str]]]:
-    """The one table in ``path`` whose header names ``columns``: the header
-    and the rows, each a list of stripped cells. Fenced code is not read."""
-    lines, fenced = [], False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-        elif not fenced:
-            lines.append(line)
-    for i, line in enumerate(lines):
-        if line.startswith("|") and all(name in _cells(line) for name in columns):
-            break
-    else:
-        pytest.fail(f"{path.relative_to(ROOT)}: no table whose header names {', '.join(columns)}")
-    assert re.fullmatch(r"\|(\s*:?-+:?\s*\|)+", lines[i + 1]), f"{path.name}: no separator row under the header"
-    header = _cells(line)
-    rows = []
-    for row in lines[i + 2:]:
-        if not row.startswith("|"):
-            break
-        rows.append(_cells(row))
-    assert all(len(row) == len(header) for row in rows), f"{path.name}: a row lacks one of the header's cells"
-    return header, rows
+    """Read the cells of the rendered GFM table with the named columns."""
+    html = github_flavored_markdown_to_html(path.read_text(encoding="utf-8"))
+    matches = []
+    for table in BeautifulSoup(html, "html.parser").find_all("table"):
+        header = [cell.get_text().strip() for cell in table.select("thead th")]
+        if all(header.count(name) == 1 for name in columns):
+            rows = [
+                [cell.get_text().strip() for cell in row.find_all("td", recursive=False)]
+                for row in table.select("tbody > tr")
+            ]
+            matches.append((header, rows))
+    assert len(matches) == 1, f"{path.name}: found {len(matches)} tables with columns {columns}, expected one"
+    return matches[0]
 
 
 def _cell(header: list[str], row: list[str], name: str) -> str:
@@ -62,3 +50,28 @@ def test_every_spec_row_says_how_it_is_scored():
     for row in rows:
         for name in SCORED:
             assert _cell(header, row, name), f"{_cell(header, row, 'Parameter')!r}: empty {name} cell"
+
+
+def test_table_includes_rows_without_outer_pipes(tmp_path):
+    path = tmp_path / "targets.md"
+    path.write_text(
+        "| Parameter | Target | Stretch |\n"
+        "|---|---|---|\n"
+        "| Original | 0 |  |\n"
+        "Additional parameter | 1 | 2\n",
+        encoding="utf-8",
+    )
+    _, rows = _table(path, *COMPARED)
+    assert rows == [["Original", "0", ""], ["Additional parameter", "1", "2"]]
+
+
+def test_table_rejects_a_short_delimiter(tmp_path):
+    path = tmp_path / "targets.md"
+    path.write_text(
+        "| Parameter | Target | Stretch |\n"
+        "|---|---|\n"
+        "| Original | 0 |  |\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(AssertionError, match="found 0 tables"):
+        _table(path, *COMPARED)
