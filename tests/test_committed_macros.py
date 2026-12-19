@@ -1,0 +1,656 @@
+"""The macros committed under art/*/build/, held to what spec/target-spec.md
+says scores rows T2, T4 and T5, to the README's macro table and to their
+current PDK DRC records. Each check reads the committed files themselves, in
+CI's ``pytest -q``, and each has a negative control on a synthetic macro in
+tmp_path that fails for that one defect."""
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+import klayout.db as db
+import pytest
+import yaml
+
+from gf180_chip_art import pdk
+from gf180_chip_art.build import write_macro
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / "scripts"
+PREFIX = "gf180_chip_art__"
+VIEWS = ("gds", "lef", "v", "lib", "json")
+T4_LAYERS = frozenset({(0, 0), (152, 5), (34, 0), (36, 0), (42, 0), (46, 0), (81, 0)})
+REMOVED = {"polygons_removed_by_legaliser": 0, "area_removed_by_legaliser_um2": 0.0}
+OWL_SIZES = {"owl_140": (140, 140), "owl_200": (200, 200), "owl_300": (300, 300)}
+STAIRCASE = {"owl_166", "wafer_space_171", "wafer_space_v2_171", "deepai_166", "corner_swatch"}
+COMMITTED = sorted(REPO.glob("art/*/build/*.gds"))
+CELL = PREFIX + "probe"
+
+
+def _short(gds: Path) -> str:
+    """A committed macro as the README's table names it: its cell without the prefix."""
+    return gds.stem.removeprefix(PREFIX)
+
+
+def _views(gds: Path) -> dict[str, Path]:
+    """A macro's five files, each named after its cell."""
+    return {ext: gds.with_suffix(f".{ext}") for ext in VIEWS}
+
+
+def _text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _load(path: Path) -> dict:
+    return json.loads(_text(path))
+
+
+def _read(gds: Path) -> db.Layout:
+    ly = db.Layout()
+    ly.read(str(gds))
+    return ly
+
+
+def _tops(ly: db.Layout) -> list[str]:
+    return [cell.name for cell in ly.top_cells()]
+
+
+def _region(ly: db.Layout, layer: tuple[int, int]) -> db.Region:
+    """What the top cell has on one layer, merged."""
+    return db.Region(ly.top_cell().begin_shapes_rec(ly.layer(*layer)))
+
+
+_OBS = re.compile(r"^[ \t]*OBS[ \t]*\n(.*?)^[ \t]*END\b", re.M | re.S)
+_OBS_STATEMENT = re.compile(r"^[ \t]*(LAYER|RECT)[ \t]+([^;\n]*);", re.M)
+
+
+def _lef(path: Path) -> dict:
+    """The LEF's statements: the names after MACRO and CLASS, each SIZE line in
+    um, each PIN's name, and per layer the obstruction rectangles in um."""
+    text = _text(path)
+    obs: dict[str | None, list[tuple[float, ...]]] = {}
+    for block in _OBS.findall(text):
+        layer = None
+        for kind, args in _OBS_STATEMENT.findall(block):
+            if kind == "LAYER":
+                layer = args.strip()
+                obs.setdefault(layer, [])
+            else:
+                obs.setdefault(layer, []).append(tuple(float(n) for n in args.split()))
+    return {
+        "macro": re.findall(r"^[ \t]*MACRO[ \t]+(\S+)", text, re.M),
+        "class": re.findall(r"^[ \t]*CLASS[ \t]+(\S+)[ \t]*;", text, re.M),
+        "size": [tuple(float(n) for n in m)
+                 for m in re.findall(r"^[ \t]*SIZE[ \t]+(\S+)[ \t]+BY[ \t]+(\S+)[ \t]*;", text, re.M)],
+        "pin": re.findall(r"^[ \t]*PIN[ \t]+(\S+)", text, re.M),
+        "obs": obs,
+    }
+
+
+def _liberty_cells(text: str) -> list[tuple[str, str]]:
+    """Each ``cell (name) { ... }`` of a Liberty file with what is inside its braces."""
+    cells = []
+    for match in re.finditer(r"\bcell[ \t]*\([ \t]*(\S+?)[ \t]*\)[ \t]*\{", text):
+        body, depth = match.end(), 1
+        while depth and body < len(text):
+            depth += {"{": 1, "}": -1}.get(text[body], 0)
+            body += 1
+        cells.append((match[1], text[match.end():body - 1]))
+    return cells
+
+
+def _nm(size) -> tuple[int, int] | None:
+    """A size in um as integer nanometres, or None when it is not two numbers."""
+    try:
+        return tuple(round(float(n) * 1000) for n in size) if len(size) == 2 else None
+    except TypeError:
+        return None
+
+
+def _um(size: tuple[int, int] | None) -> str:
+    return "none" if size is None else f"{size[0] / 1000:g} x {size[1] / 1000:g}"
+
+
+def _shape_problems(shape: db.Shape) -> set[str]:
+    """What is wrong with a shape for row T4: nothing when it is a polygon or a
+    box with every vertex, a hole's too, on the 5 nm grid."""
+    if shape.is_text():
+        return {"a text object"}
+    if not (shape.is_polygon() or shape.is_simple_polygon() or shape.is_box()):
+        return {"a path or other object that is not a drawn polygon"}
+    poly = shape.polygon
+    points = list(poly.each_point_hull())
+    for i in range(poly.holes()):
+        points += list(poly.each_point_hole(i))
+    off_grid = any(p.x % pdk.GRID_DBU or p.y % pdk.GRID_DBU for p in points)
+    return {"a vertex off the 5 nm grid"} if off_grid else set()
+
+
+def _drawn(ly: db.Layout) -> dict[tuple[int, int], set[str]]:
+    """The (layer, datatype) pairs a layout has shapes on, each with what is
+    wrong with those shapes for row T4 (``_shape_problems``)."""
+    drawn: dict[tuple[int, int], set[str]] = {}
+    for li in ly.layer_indexes():
+        info = ly.get_info(li)
+        for ci in ly.each_cell():
+            for shape in ci.shapes(li).each():
+                drawn.setdefault((info.layer, info.datatype), set()).update(_shape_problems(shape))
+    return drawn
+
+
+def _removal_problems(cell: str, report: dict, drawn: dict[tuple[int, int], set[str]]) -> list[str]:
+    """Row T2 on a build report: every metal the GDS draws has an entry, and
+    the legaliser removed nothing on any entry."""
+    reported = {pdk.layer(entry["layer"]).gds for entry in report["layers"]}
+    problems = [f"{cell}: draws {lay.name}, which its build JSON does not report"
+                for lay in pdk.METALS.values() if lay.gds in drawn and lay.gds not in reported]
+    return problems + [f"{cell}: {entry['layer']} reports {field} = {entry.get(field)!r}"
+                       for entry in report["layers"] for field, zero in REMOVED.items()
+                       if entry.get(field) != zero]
+
+
+def _gds_problems(cell: str, ly: db.Layout, staircase: bool) -> list[str]:
+    """Row T4 on a GDS: drawn only on the allowed layers, by polygons on the
+    5 nm grid, framed by one PR boundary box, and PMNDMY either over the whole
+    boundary or, for a keep-out staircase, over part of it."""
+    tops = _tops(ly)
+    if tops != [cell]:
+        return [f"{cell}: top cells are {tops}"]
+    problems = []
+    if ly.dbu != pdk.DBU_UM:
+        problems.append(f"{cell}: database unit is {ly.dbu}, not {pdk.DBU_UM}")
+    drawn = _drawn(ly)
+    for (layer, datatype), wrongs in sorted(drawn.items()):
+        where = f"{layer}/{datatype}"
+        if (layer, datatype) not in T4_LAYERS:
+            problems.append(f"{cell}: draws on {where}, which row T4 does not allow")
+        problems += [f"{cell}: carries {wrong} on {where}" for wrong in sorted(wrongs)]
+    boundary, pmndmy = _region(ly, pdk.PR_BOUNDARY), _region(ly, pdk.PMNDMY)
+    for layer in (pdk.PR_BOUNDARY, pdk.PMNDMY):
+        if layer not in drawn:
+            problems.append(f"{cell}: carries nothing on {layer[0]}/{layer[1]}")
+    if boundary.count() != 1 or not next(boundary.each()).is_box():
+        problems.append(f"{cell}: PR boundary is not one box")
+    if not (pmndmy - boundary).is_empty():
+        problems.append(f"{cell}: PMNDMY leaves the PR boundary")
+    if staircase and (boundary - pmndmy).is_empty():
+        problems.append(f"{cell}: PMNDMY covers the whole boundary; a keep-out staircase leaves "
+                         "part of it open")
+    if not staircase and not (boundary - pmndmy).is_empty():
+        problems.append(f"{cell}: PMNDMY does not cover the whole boundary")
+    return problems
+
+
+def _lef_problems(cell: str, lef: dict, ly: db.Layout) -> list[str]:
+    """Row T4 on the LEF: a BLOCK with no pin that obstructs every metal exactly
+    where the GDS has PMNDMY."""
+    problems = []
+    if lef["macro"] != [cell]:
+        problems.append(f"{cell}: LEF declares macros {lef['macro']}, not {cell}")
+    if lef["class"] != ["BLOCK"]:
+        problems.append(f"{cell}: LEF class is {lef['class']}, not BLOCK")
+    if lef["pin"]:
+        problems.append(f"{cell}: LEF declares pins {lef['pin']}")
+    pmndmy = _region(ly, pdk.PMNDMY)
+    for layer, rects in lef["obs"].items():
+        if layer not in pdk.METALS:
+            problems.append(f"{cell}: LEF obstructs {layer}, not one of the five metals")
+        obstruction = db.Region([db.Box(*(round(n / ly.dbu) for n in rect)) for rect in rects])
+        if not (obstruction ^ pmndmy).is_empty():
+            problems.append(f"{cell}: LEF obstruction on {layer} differs from PMNDMY")
+    for metal in pdk.METALS:
+        if not lef["obs"].get(metal):
+            problems.append(f"{cell}: LEF has no obstruction on {metal}")
+    return problems
+
+
+def _verilog_problems(cell: str, text: str) -> list[str]:
+    """Row T4 on the Verilog: one module, named for the cell, with no port."""
+    modules = re.findall(r"^[ \t]*module[ \t]+(\w+)[ \t]*(\([^)]*\))?[ \t]*;", text, re.M)
+    problems = []
+    if [m[0] for m in modules] != [cell]:
+        problems.append(f"{cell}: Verilog declares modules {[m[0] for m in modules]}, not {cell}")
+    if any(m[1] for m in modules) or re.search(r"^[ \t]*(?:input|output|inout)\b", text, re.M):
+        problems.append(f"{cell}: Verilog module has a port")
+    return problems
+
+
+def _liberty_problems(cell: str, text: str) -> list[str]:
+    """Row T4 on the Liberty: one cell, named for the cell, with nothing in it
+    and no pin."""
+    cells = _liberty_cells(text)
+    problems = []
+    if [name for name, _ in cells] != [cell]:
+        problems.append(f"{cell}: Liberty declares cells {[name for name, _ in cells]}, not {cell}")
+    elif any(body.strip() for _, body in cells):
+        problems.append(f"{cell}: Liberty cell {cell} is not empty")
+    if re.search(r"\bpin[ \t]*\(", text):
+        problems.append(f"{cell}: Liberty declares a pin")
+    return problems
+
+
+def _t4_problems(cell: str, views: dict[str, Path], staircase: bool) -> list[str]:
+    """Row T4 on the four views of a macro."""
+    ly = _read(views["gds"])
+    problems = _gds_problems(cell, ly, staircase)
+    if _tops(ly) == [cell]:
+        problems += _lef_problems(cell, _lef(views["lef"]), ly)
+    return problems + _verilog_problems(cell, _text(views["v"])) + _liberty_problems(cell, _text(views["lib"]))
+
+
+def _sizes(views: dict[str, Path]) -> dict[str, tuple[int, int] | None]:
+    """The macro's size in nm as the build JSON, the GDS PR boundary and the
+    LEF SIZE line each state it."""
+    ly = _read(views["gds"])
+    boundary = _region(ly, pdk.PR_BOUNDARY).bbox()
+    sizes = _lef(views["lef"])["size"]
+    return {
+        "build JSON": _nm(_load(views["json"]).get("size_um")),
+        "GDS PR boundary": None if boundary.empty()
+        else (round(boundary.width() * ly.dbu * 1000), round(boundary.height() * ly.dbu * 1000)),
+        "LEF SIZE": _nm(sizes[0]) if len(sizes) == 1 else None,
+    }
+
+
+def _size_problems(cell: str, views: dict[str, Path],
+                   readme: tuple[float, float] | None = None) -> list[str]:
+    """Row T5 and the README: every view and the README's row say one size."""
+    sizes = _sizes(views)
+    if readme is not None:
+        sizes["README"] = _nm(readme)
+    if len(set(sizes.values())) > 1:
+        stated = ", ".join(f"{source} {_um(size)}" for source, size in sizes.items())
+        return [f"{cell}: sizes disagree: {stated} um"]
+    return []
+
+
+def _inventory_problems(root: Path, table: dict[str, tuple[float, float]]) -> list[str]:
+    """Every macro has all five views committed, and the README's table lists
+    the committed macros and no other."""
+    macros: dict[str, set[str]] = {}
+    for path in root.glob("art/*/build/*.*"):
+        if path.suffix[1:] in VIEWS:
+            macros.setdefault(path.stem, set()).add(path.suffix[1:])
+    problems = [f"{cell}: no {', '.join('.' + ext for ext in VIEWS if ext not in present)}"
+                for cell, present in sorted(macros.items()) if present != set(VIEWS)]
+    names = {cell.removeprefix(PREFIX) for cell in macros}
+    problems += [f"README lists {name}, which is not committed" for name in sorted(set(table) - names)]
+    return problems + [f"{name} is committed but not in the README table"
+                       for name in sorted(names - set(table))]
+
+
+def _drc_problems(root: Path, records) -> list[str]:
+    """The ledger's last record for each committed GDS, at its current bytes
+    and the CI pins, is clean and names the macro's cell."""
+    pins = yaml.safe_load((root / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["env"]
+    latest = records.load_ledger(root / records.LEDGER)
+    if latest is None:
+        return [f"{records.LEDGER}: a line is not a record"]
+    problems = []
+    for gds in sorted(root.glob("art/*/build/*.gds")):
+        path = gds.relative_to(root).as_posix()
+        digest = hashlib.sha256(gds.read_bytes()).hexdigest()
+        row = latest.get((path, digest, pins["PDK_COMMIT"], pins["KLAYOUT_VERSION"]))
+        if row is None:
+            problems.append(f"{path}: no DRC record for its bytes and the CI pins")
+        elif not records.clean_record(row):
+            problems.append(f"{path}: latest DRC record is incomplete or not clean")
+        elif row["top_cell"] != gds.stem:
+            problems.append(f"{path}: DRC record is for top cell {row['top_cell']}, not {gds.stem}")
+    return problems
+
+
+def _readme_table(gfm, path: Path = REPO / "README.md") -> dict[str, tuple[float, float]]:
+    """The README's macro table: each macro's name after the prefix and its size in um."""
+    header, rows = gfm(path, "Macro name after the prefix", "Size in µm, in the same order")
+    table = {}
+    for row in rows:
+        names = [n.strip() for n in row[header.index("Macro name after the prefix")].split(",")]
+        sizes = [tuple(float(n) for n in size.split("×"))
+                 for size in row[header.index("Size in µm, in the same order")].split(",")]
+        assert len(names) == len(sizes), f"README macro table: {len(names)} names but {len(sizes)} sizes"
+        table.update(zip(names, sizes))
+    return table
+
+
+@pytest.fixture(scope="module")
+def gfm():
+    """``_table`` of test_target_spec.py: the reader of a rendered GFM table."""
+    sys.path.insert(0, str(REPO / "tests"))
+    import test_target_spec
+    return test_target_spec._table
+
+
+@pytest.fixture(scope="module")
+def records():
+    """``scripts/check_drc_records.py``, the offline checker of the DRC ledger."""
+    sys.path.insert(0, str(SCRIPTS))
+    import check_drc_records
+    return check_drc_records
+
+
+@pytest.fixture(scope="module")
+def table(gfm) -> dict[str, tuple[float, float]]:
+    """The README's macro table."""
+    return _readme_table(gfm)
+
+
+@pytest.mark.parametrize("gds", COMMITTED, ids=_short)
+def test_committed_report_removed_nothing(gds):
+    assert _removal_problems(gds.stem, _load(gds.with_suffix(".json")), _drawn(_read(gds))) == []
+
+
+@pytest.mark.parametrize("gds", COMMITTED, ids=_short)
+def test_committed_macro_is_floating_metal_no_net_can_reach(gds):
+    assert _t4_problems(gds.stem, _views(gds), _short(gds) in STAIRCASE) == []
+
+
+@pytest.mark.parametrize("gds", COMMITTED, ids=_short)
+def test_committed_views_and_readme_agree_on_the_size(gds, table):
+    assert _size_problems(gds.stem, _views(gds), table.get(_short(gds))) == []
+
+
+@pytest.mark.parametrize("name, size", OWL_SIZES.items(), ids=list(OWL_SIZES))
+def test_the_owl_sizes_row_t5_scores(name, size):
+    views = _views(REPO / "art/owl/build" / f"{PREFIX}{name}.gds")
+    assert set(_sizes(views).values()) == {(size[0] * 1000, size[1] * 1000)}
+
+
+def test_committed_macros_are_the_readme_table(table):
+    assert _inventory_problems(REPO, table) == []
+
+
+def test_the_staircase_macros_are_committed():
+    assert STAIRCASE <= {_short(gds) for gds in COMMITTED}
+
+
+def test_every_committed_gds_has_a_clean_current_drc_record(records):
+    assert _drc_problems(REPO, records) == []
+
+
+def test_t4_layer_ids_are_what_pdk_holds():
+    assert T4_LAYERS == {pdk.PR_BOUNDARY, pdk.PMNDMY, *(m.gds for m in pdk.METALS.values())}
+
+
+def test_rows_t2_t4_and_t5_cite_this_suite(gfm):
+    header, rows = gfm(REPO / "spec" / "target-spec.md", "ID", "Evidence")
+    evidence = {row[header.index("ID")]: row[header.index("Evidence")] for row in rows}
+    for row_id in ("T2", "T4", "T5"):
+        assert f"tests/{Path(__file__).name}" in evidence[row_id], row_id
+
+
+def _synthetic(out: Path, **write) -> dict[str, Path]:
+    """A macro as ``write_macro`` and ``build`` write it: a Metal1 square in a
+    4 x 3 um cell, a build JSON beside it, unless ``write`` says otherwise."""
+    info = write_macro(CELL, {"Metal1": db.Region([db.Box(0, 0, 1000, 1000)])}, (2, 2), 0.5, 1.0, out, **write)
+    (out / f"{CELL}.json").write_text(
+        json.dumps({**info, "layers": [{**REMOVED, "layer": "Metal1"}]}), encoding="utf-8")
+    return _views(out / f"{CELL}.gds")
+
+
+def _redraw(path: Path, draw) -> None:
+    """Write a GDS again after ``draw(layout, top_cell)`` has changed the layout."""
+    ly = _read(path)
+    draw(ly, ly.top_cell())
+    ly.write(str(path))
+
+
+@pytest.fixture
+def probe(tmp_path) -> dict[str, Path]:
+    return _synthetic(tmp_path / "art" / "probe" / "build", size_um=(4.0, 3.0))
+
+
+@pytest.fixture
+def steps(tmp_path_factory) -> dict[str, Path]:
+    """A macro whose PMNDMY and obstructions are a two-step keep-out staircase."""
+    out = tmp_path_factory.mktemp("steps") / "art" / "probe" / "build"
+    return _synthetic(out, size_um=(4.0, 3.0), keepout_boxes_um=[(0.0, 0.0, 2.0, 3.0), (2.0, 1.0, 4.0, 3.0)])
+
+
+def test_the_synthetic_macro_passes_every_check(probe, tmp_path):
+    assert _removal_problems(CELL, _load(probe["json"]), _drawn(_read(probe["gds"]))) == []
+    assert _size_problems(CELL, probe, (4.0, 3.0)) == []
+    assert _t4_problems(CELL, probe, staircase=False) == []
+    assert _inventory_problems(tmp_path, {"probe": (4.0, 3.0)}) == []
+
+
+@pytest.mark.parametrize("field, value", [
+    ("polygons_removed_by_legaliser", 1), ("area_removed_by_legaliser_um2", 0.5)])
+def test_a_report_of_a_removal_fails(probe, field, value):
+    report = _load(probe["json"])
+    report["layers"][0][field] = value
+    probe["json"].write_text(json.dumps(report), encoding="utf-8")
+    assert _removal_problems(CELL, _load(probe["json"]), _drawn(_read(probe["gds"]))) == [
+        f"{CELL}: Metal1 reports {field} = {value!r}"]
+
+
+def test_a_report_that_leaves_a_drawn_metal_out_fails(probe):
+    probe["json"].write_text(json.dumps({**_load(probe["json"]), "layers": []}), encoding="utf-8")
+    assert _removal_problems(CELL, _load(probe["json"]), _drawn(_read(probe["gds"]))) == [
+        f"{CELL}: draws Metal1, which its build JSON does not report"]
+
+
+def _via(ly, top):
+    top.shapes(ly.layer(68, 0)).insert(db.Box(0, 0, 100, 100))
+
+
+def _text_object(ly, top):
+    top.shapes(ly.layer(34, 0)).insert(db.Text("label", db.Trans(100, 100)))
+
+
+def _path(ly, top):
+    top.shapes(ly.layer(34, 0)).insert(db.Path([db.Point(0, 0), db.Point(1000, 0)], 100))
+
+
+def _offgrid(ly, top):
+    top.shapes(ly.layer(34, 0)).insert(db.Box(1, 1, 1001, 1001))
+
+
+def _outside(ly, top):
+    top.shapes(ly.layer(*pdk.PMNDMY)).insert(db.Box(0, 0, 5000, 100))
+
+
+def _second_boundary_box(ly, top):
+    top.shapes(ly.layer(*pdk.PR_BOUNDARY)).insert(db.Box(-100, 0, 0, 100))
+
+
+@pytest.mark.parametrize("draw, problem", [
+    (_via, "draws on 68/0, which row T4 does not allow"),
+    (_text_object, "carries a text object on 34/0"),
+    (_path, "carries a path or other object that is not a drawn polygon on 34/0"),
+    (_offgrid, "carries a vertex off the 5 nm grid on 34/0"),
+    (_outside, "PMNDMY leaves the PR boundary"),
+])
+def test_a_gds_that_breaks_t4_fails(probe, draw, problem):
+    _redraw(probe["gds"], draw)
+    assert _gds_problems(CELL, _read(probe["gds"]), staircase=False) == [f"{CELL}: {problem}"]
+
+
+def test_a_pr_boundary_that_is_not_one_box_fails(probe):
+    _redraw(probe["gds"], _second_boundary_box)
+    assert _gds_problems(CELL, _read(probe["gds"]), staircase=False) == [
+        f"{CELL}: PR boundary is not one box", f"{CELL}: PMNDMY does not cover the whole boundary"]
+
+
+def test_a_gds_without_pmndmy_fails(probe):
+    _redraw(probe["gds"], lambda ly, top: top.shapes(ly.layer(*pdk.PMNDMY)).clear())
+    assert _gds_problems(CELL, _read(probe["gds"]), staircase=False) == [
+        f"{CELL}: carries nothing on 152/5", f"{CELL}: PMNDMY does not cover the whole boundary"]
+
+
+def test_a_gds_at_another_database_unit_fails(probe):
+    _redraw(probe["gds"], lambda ly, top: setattr(ly, "dbu", 0.0005))
+    assert _gds_problems(CELL, _read(probe["gds"]), staircase=False) == [
+        f"{CELL}: database unit is 0.0005, not 0.001"]
+
+
+def test_a_gds_whose_top_cell_is_not_the_macro_fails(probe):
+    assert _gds_problems(CELL + "s", _read(probe["gds"]), staircase=False) == [
+        f"{CELL}s: top cells are ['{CELL}']"]
+
+
+def test_a_staircase_must_leave_part_of_the_boundary_open(steps, probe):
+    assert _t4_problems(CELL, steps, staircase=True) == []
+    assert _gds_problems(CELL, _read(steps["gds"]), staircase=False) == [
+        f"{CELL}: PMNDMY does not cover the whole boundary"]
+    assert _gds_problems(CELL, _read(probe["gds"]), staircase=True) == [
+        f"{CELL}: PMNDMY covers the whole boundary; a keep-out staircase leaves part of it open"]
+
+
+_OBS_UNIT = "      LAYER {} ;\n        RECT 0.000 0.000 4.000 3.000 ;\n"
+
+
+@pytest.mark.parametrize("old, new, problem", [
+    (f"MACRO {CELL}", "MACRO other", f"LEF declares macros ['other'], not {CELL}"),
+    ("CLASS BLOCK", "CLASS CORE", "LEF class is ['CORE'], not BLOCK"),
+    ("  OBS\n", "  PIN a\n    DIRECTION INPUT ;\n    PORT\n      LAYER Metal1 ;\n"
+     "      RECT 0.000 0.000 1.000 1.000 ;\n    END\n  END a\n  OBS\n", "LEF declares pins ['a']"),
+    (_OBS_UNIT.format("Metal3"), "", "LEF has no obstruction on Metal3"),
+    (_OBS_UNIT.format("Metal2"), _OBS_UNIT.format("Metal2").replace("4.000 3.000", "4.000 2.000"),
+     "LEF obstruction on Metal2 differs from PMNDMY"),
+    ("  END\nEND", "      LAYER Poly ;\n        RECT 0.000 0.000 4.000 3.000 ;\n  END\nEND",
+     "LEF obstructs Poly, not one of the five metals"),
+])
+def test_a_lef_a_net_could_reach_fails(probe, old, new, problem):
+    probe["lef"].write_text(_text(probe["lef"]).replace(old, new), encoding="utf-8")
+    assert _lef_problems(CELL, _lef(probe["lef"]), _read(probe["gds"])) == [f"{CELL}: {problem}"]
+
+
+@pytest.mark.parametrize("old, new, problem", [
+    ("probe;", "probe (a);", "Verilog module has a port"),
+    ("probe;", "other;", "Verilog declares modules ['gf180_chip_art__other'], not " + CELL),
+    ("probe;\n", "probe;\ninput a;\n", "Verilog module has a port"),
+])
+def test_a_verilog_port_fails(probe, old, new, problem):
+    path = probe["v"]
+    path.write_text(_text(path).replace(old, new), encoding="utf-8")
+    assert _verilog_problems(CELL, _text(path)) == [f"{CELL}: {problem}"]
+
+
+@pytest.mark.parametrize("inside, problems", [
+    ("    pin (a) {\n      direction : input ;\n    }\n",
+     [f"{CELL}: Liberty cell {CELL} is not empty", f"{CELL}: Liberty declares a pin"]),
+    ("    area : 0 ;\n", [f"{CELL}: Liberty cell {CELL} is not empty"]),
+])
+def test_a_liberty_cell_with_something_in_it_fails(probe, inside, problems):
+    probe["lib"].write_text(_text(probe["lib"]).replace("  }", inside + "  }"), encoding="utf-8")
+    assert _liberty_problems(CELL, _text(probe["lib"])) == problems
+
+
+def test_a_liberty_cell_of_another_name_fails(probe):
+    path = probe["lib"]
+    path.write_text(_text(path).replace(f"cell ({CELL})", "cell (other)"), encoding="utf-8")
+    assert _liberty_problems(CELL, _text(path)) == [f"{CELL}: Liberty declares cells ['other'], not {CELL}"]
+
+
+def _json_size(views):
+    report = _load(views["json"])
+    report["size_um"] = [5.0, 3.0]
+    views["json"].write_text(json.dumps(report), encoding="utf-8")
+
+
+def _lef_size(views):
+    views["lef"].write_text(_text(views["lef"]).replace("BY 3.000", "BY 4.000"), encoding="utf-8")
+
+
+def _gds_size(views):
+    _redraw(views["gds"], lambda ly, top: top.shapes(ly.layer(0, 0)).insert(db.Box(-100, 0, 0, 100)))
+
+
+@pytest.mark.parametrize("mutate, stated", [
+    (_json_size, "build JSON 5 x 3, GDS PR boundary 4 x 3, LEF SIZE 4 x 3"),
+    (_lef_size, "build JSON 4 x 3, GDS PR boundary 4 x 3, LEF SIZE 4 x 4"),
+    (_gds_size, "build JSON 4 x 3, GDS PR boundary 4.1 x 3, LEF SIZE 4 x 3"),
+])
+def test_views_that_disagree_on_the_size_fail(probe, mutate, stated):
+    mutate(probe)
+    assert _size_problems(CELL, probe) == [f"{CELL}: sizes disagree: {stated} um"]
+
+
+def test_a_readme_size_that_disagrees_fails(probe):
+    assert _size_problems(CELL, probe, (4.0, 4.0)) == [
+        f"{CELL}: sizes disagree: build JSON 4 x 3, GDS PR boundary 4 x 3, LEF SIZE 4 x 3, README 4 x 4 um"]
+
+
+def test_a_macro_missing_a_view_fails(probe, tmp_path):
+    probe["lef"].unlink()
+    assert _inventory_problems(tmp_path, {"probe": (4.0, 3.0)}) == [f"{CELL}: no .lef"]
+
+
+def test_an_orphan_view_fails(probe, tmp_path):
+    probe["v"].with_name(f"{PREFIX}ghost.v").write_text("", encoding="utf-8")
+    assert _inventory_problems(tmp_path, {"probe": (4.0, 3.0)}) == [
+        f"{PREFIX}ghost: no .gds, .lef, .lib, .json", "ghost is committed but not in the README table"]
+
+
+@pytest.mark.parametrize("readme, problem", [
+    ({"probe": (4.0, 3.0), "ghost": (1.0, 1.0)}, "README lists ghost, which is not committed"),
+    ({}, "probe is committed but not in the README table"),
+])
+def test_a_readme_row_and_the_committed_macros_must_match(probe, tmp_path, readme, problem):
+    assert _inventory_problems(tmp_path, readme) == [problem]
+
+
+def test_a_readme_row_naming_more_macros_than_sizes_fails(gfm, tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text(
+        "| Artwork | Macro name after the prefix | Size in µm, in the same order |\n"
+        "|---|---|---|\n| Owl | `owl_140`, `owl_200` | 140 × 140 |\n", encoding="utf-8")
+    with pytest.raises(AssertionError, match="2 names but 1 sizes"):
+        _readme_table(gfm, readme)
+
+
+def _pins(root: Path) -> dict[str, str]:
+    pins = {"PDK_COMMIT": "a" * 40, "KLAYOUT_VERSION": "0.30.14"}
+    workflow = root / ".github/workflows/ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(json.dumps({"env": pins}), encoding="utf-8")
+    return pins
+
+
+def _record(root: Path, records, gds: Path, pins: dict[str, str], **changes) -> None:
+    """Append to ``root``'s ledger the clean record a deck run writes for
+    ``gds`` at ``pins``, edited by ``changes``."""
+    row = {
+        "gds": gds.relative_to(root).as_posix(), "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+        "pdk_commit": pins["PDK_COMMIT"], "klayout_version": pins["KLAYOUT_VERSION"],
+        "top_cell": gds.stem, "deck": records.DECK.as_posix(), "variant": records.VARIANT,
+        "die_rules": sorted(records.DIE_RULES),
+        "artwork_counts": dict.fromkeys(records.DIE_RULES, 0),
+        "control_counts": dict.fromkeys(records.DIE_RULES, 0),
+        "artwork_violations": 0, "unexpected_control_rules": [], "verdict": "clean", **changes,
+    }
+    ledger = root / records.LEDGER
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.open("a", encoding="utf-8") as fp:
+        fp.write(json.dumps(row) + "\n")
+
+
+def test_the_last_record_for_the_current_bytes_and_pins_is_what_counts(probe, records, tmp_path):
+    pins = _pins(tmp_path)
+    gds = probe["gds"]
+    path = gds.relative_to(tmp_path).as_posix()
+    none = f"{path}: no DRC record for its bytes and the CI pins"
+    assert _drc_problems(tmp_path, records) == [none]
+    _record(tmp_path, records, gds, pins)
+    assert _drc_problems(tmp_path, records) == []
+    _redraw(gds, _via)
+    assert _drc_problems(tmp_path, records) == [none]
+    _record(tmp_path, records, gds, pins)
+    assert _drc_problems(tmp_path, records) == []
+    _record(tmp_path, records, gds, pins, verdict="failed")
+    assert _drc_problems(tmp_path, records) == [f"{path}: latest DRC record is incomplete or not clean"]
+    _record(tmp_path, records, gds, pins)
+    assert _drc_problems(tmp_path, records) == []
+    with (tmp_path / records.LEDGER).open("a", encoding="utf-8") as fp:
+        fp.write("{not json\n")
+    assert _drc_problems(tmp_path, records) == [f"{records.LEDGER}: a line is not a record"]
+
+
+def test_a_drc_record_for_another_cell_fails(probe, records, tmp_path):
+    pins = _pins(tmp_path)
+    _record(tmp_path, records, probe["gds"], pins, top_cell="other")
+    path = probe["gds"].relative_to(tmp_path).as_posix()
+    assert _drc_problems(tmp_path, records) == [f"{path}: DRC record is for top cell other, not {CELL}"]
