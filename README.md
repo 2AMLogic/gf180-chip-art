@@ -199,7 +199,7 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using gf180mcu, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (DRAFT — engineering to ratify)
 
 | Parameter | Target | Stretch |
 |---|---|---|
@@ -211,12 +211,18 @@ using gf180mcu, not just this repo.
 | Distinct colours under one oblique view, measured on silicon | — | ≥ 6 |
 | Predicted vs measured hue, swatch gratings | — | within 15 nm dominant wavelength |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
-separate market reviewer, neither the author of the PR or of the design, read centrally pinned
-instructions and record their reviews against the PR's current head; the
-operator then ratifies, and the `2am/ratification` status turns green. The
-review instructions are not stored in this repo, and a new push to the PR
-starts the reviews over.
+This table is a summary. [`spec/target-spec.md`](spec/target-spec.md) carries
+the same rows with a test condition and an evidence source for each, and
+[`spec/decision-records/DR-0001-target-spec.md`](spec/decision-records/DR-0001-target-spec.md)
+records the decisions behind them. Both are `Status: proposed`, drafted in
+issue #20, and `tests/test_target_spec.py` fails if the two tables diverge.
+
+The pull request that carries `spec/` takes this target spec through review.
+A separate EE reviewer and a separate market reviewer, neither the author of
+the PR or of the design, read centrally pinned instructions and record their
+reviews against the PR's current head; the operator then ratifies, and the
+`2am/ratification` status turns green. The review instructions are not stored
+in this repo, and a new push to the PR starts the reviews over.
 
 ## Repo layout
 
@@ -225,9 +231,9 @@ src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, buil
 art/                 artwork specs and committed macros (art/owl, art/wafer_space, art/wafer_space_v2 and art/deepai are marks: see each NOTICE)
 scripts/             PDK DRC runner and offline record check used by CI
 tools/               (pointer only: the generator is in src/)
-tests/               legality stress tests, optics, PDK fact checks
+tests/               legality stress tests, optics, PDK fact checks, spec table guard
 layout/              PDK DRC ledger and klt toolchain pin
-spec/                ratified spec and decision records
+spec/                target spec and decision records (proposed until ratified)
 WORK_LOG.md          merged PRs and closed issues, maintained by the Guide role
 WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide role
 ```
