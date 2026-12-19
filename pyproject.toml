@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest>=8", "cmarkgfm", "beautifulsoup4"]
 
 [project.scripts]
 chip-art = "gf180_chip_art.cli:main"
