@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-19
 
+- **PR #31**: docs: advance design stage and record the netless LVS reading
+- **Issue #25** (closed): Decide whether the committed DRC evidence advances Design stage, and reconcile the README prose with the field
 - **PR #27**: docs: propose target spec and DR-0001 with a README table guard
 - **PR #28**: feat(drc): compare live deck counts with the committed ledger
 - **Issue #20** (closed): Draft spec/target-spec.md and DR-0001 (Status: proposed) from the README draft table, with a test condition per row
