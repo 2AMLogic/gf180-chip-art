@@ -12,6 +12,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-19
 
+- **PR #27**: docs: propose target spec and DR-0001 with a README table guard
+- **PR #28**: feat(drc): compare live deck counts with the committed ledger
+- **Issue #20** (closed): Draft spec/target-spec.md and DR-0001 (Status: proposed) from the README draft table, with a test condition per row
+- **Issue #24** (closed): Cross-check the committed DRC ledger counts against the live pinned deck run in CI
 - **PR #23**: feat(drc): record and verify pinned results for each macro
 - **Issue #21** (closed): Record the PDK DRC verdict per committed macro and gate it in CI; bring the README macro list in line with art/
 
