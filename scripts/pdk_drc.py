@@ -22,16 +22,21 @@ explains nothing else and a control that trips it is no baseline. Rules the
 control alone explains are listed, never hidden.
 """
 
+import argparse
+import hashlib
+import json
 import os
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
+from collections.abc import Mapping
 from pathlib import Path
 
-import klayout.db as db
-
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DECK = Path("gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc")
+VARIANT = "D"
 BOUNDARY_LAYERS = [(0, 0), (152, 5)]
 DIE_RULES = frozenset({"DCF.1a", "DCF.1b", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3", "PL.8"})
 
@@ -48,16 +53,18 @@ def read_report(report: Path) -> tuple[Counter, dict]:
 def run_deck(deck: Path, gds: Path, report: Path) -> tuple[Counter, dict]:
     cmd = ["klayout", "-b", "-zz", "-r", str(deck),
            "-rd", f"input={gds}", "-rd", f"report={report}",
-           "-rd", "variant=D", "-rd", "run_mode=flat"]
+           "-rd", f"variant={VARIANT}", "-rd", "run_mode=flat"]
     print(" ".join(cmd), flush=True)
-    proc = subprocess.run(cmd, stdout=subprocess.DEVNULL)
+    proc = subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)
     if proc.returncode != 0 or not report.exists():
         raise SystemExit(f"DRC run failed on {gds.name} (exit {proc.returncode})")
     return read_report(report)
 
 
-def control_for(gds: Path, out: Path) -> None:
-    """An empty cell with the artwork's top-cell name and boundary layers."""
+def control_for(gds: Path, out: Path) -> str:
+    """Write an empty cell with the artwork's boundary layers and return its name."""
+    from klayout import db
+
     src = db.Layout()
     src.read(str(gds))
     top = src.top_cell()
@@ -70,9 +77,10 @@ def control_for(gds: Path, out: Path) -> None:
             continue
         c.shapes(ly.layer(l, d)).insert(db.Region(top.begin_shapes_rec(li_src)))
     ly.write(str(out))
+    return top.name
 
 
-def verdict(art: Counter, ctl: Counter) -> tuple[Counter, list[str]]:
+def verdict(art: Mapping[str, int], ctl: Mapping[str, int]) -> tuple[Counter, list[str]]:
     """The findings the artwork is answerable for, per rule, and the rules
     beyond ``DIE_RULES`` that the control fires."""
     hard = Counter()
@@ -85,13 +93,34 @@ def verdict(art: Counter, ctl: Counter) -> tuple[Counter, list[str]]:
     return hard, unexpected
 
 
+def summary_inputs(gds: Path, pdk_root: Path) -> dict:
+    metadata = json.loads((pdk_root / "gf180mcuD/.config/nodeinfo.json").read_text())
+    version = subprocess.run(["klayout", "-v"], check=True, text=True, capture_output=True)
+    return {
+        "gds": Path(os.path.relpath(gds, REPO_ROOT)).as_posix(),
+        "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+        "pdk_commit": metadata["commit"]["open_pdks"],
+        "klayout_version": version.stdout.strip().removeprefix("KLayout "),
+        "deck": DECK.as_posix(),
+        "variant": VARIANT,
+    }
+
+
 def main() -> int:
-    gds = Path(sys.argv[1]).resolve()
-    deck = Path(os.environ["PDK_ROOT"]) / "gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc"
+    parser = argparse.ArgumentParser(description="Run variant D of the PDK DRC deck on a GDS and its empty control.")
+    parser.add_argument("gds", type=Path)
+    parser.add_argument("--summary", type=Path, metavar="JSONL",
+                        help="append the result and toolchain provenance to a JSON Lines file")
+    args = parser.parse_args()
+    gds = args.gds.resolve()
+    pdk_root = Path(os.environ["PDK_ROOT"])
+    deck = pdk_root / DECK
+    if args.summary:
+        provenance = summary_inputs(gds, pdk_root)
     art, desc = run_deck(deck, gds, gds.with_suffix(".drc.lyrdb"))
     with tempfile.TemporaryDirectory() as tmp:
         ctl_gds = Path(tmp) / gds.name
-        control_for(gds, ctl_gds)
+        top_cell = control_for(gds, ctl_gds)
         ctl, ctl_desc = run_deck(deck, ctl_gds, Path(tmp) / "control.lyrdb")
     hard, unexpected = verdict(art, ctl)
     for rule, n in sorted(hard.items()):
@@ -108,7 +137,18 @@ def main() -> int:
     if unexpected:
         summary += f", and {len(unexpected)} unexpected rule(s) on the empty control"
     print(summary)
-    return 1 if total or unexpected else 0
+    clean = total == 0 and not unexpected
+    if args.summary:
+        row = {
+            **provenance, "top_cell": top_cell, "die_rules": sorted(DIE_RULES),
+            "artwork_counts": {**dict.fromkeys(DIE_RULES, 0), **art},
+            "control_counts": {**dict.fromkeys(DIE_RULES, 0), **ctl},
+            "artwork_violations": total, "unexpected_control_rules": unexpected,
+            "verdict": "clean" if clean else "failed",
+        }
+        with args.summary.open("a", encoding="utf-8") as ledger:
+            ledger.write(json.dumps(row, sort_keys=True) + "\n")
+    return 0 if clean else 1
 
 
 if __name__ == "__main__":

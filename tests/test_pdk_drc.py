@@ -3,14 +3,16 @@ counts, the report reader a tiny ``.lyrdb``, and the control cell is built
 from a tiny GDS. ``PDK_ROOT`` is read only inside ``main()``, so no PDK is
 needed either."""
 
+import hashlib
 import importlib.util
+import json
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
-import klayout.db as db
 import pytest
+from klayout import db
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "pdk_drc.py"
 DIE_RULES = {"DCF.1a", "DCF.1b", "M1.4", "M2.4", "M3.4", "M4.4", "M5.4", "MT.3", "PL.8"}
@@ -183,7 +185,7 @@ def test_read_report_with_no_items_is_empty(drc, tmp_path):
 def test_run_deck_parses_the_report_the_cli_wrote(drc, tmp_path, monkeypatch):
     seen = {}
 
-    def fake_run(cmd, stdout):
+    def fake_run(cmd, **kwargs):
         seen["cmd"] = cmd
         _lyrdb(tmp_path / "art.drc.lyrdb")
         return subprocess.CompletedProcess(cmd, 0)
@@ -199,7 +201,7 @@ def test_run_deck_parses_the_report_the_cli_wrote(drc, tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("rc, writes_report", [(1, False), (1, True), (0, False)])
 def test_run_deck_fails_unless_the_cli_succeeds_and_reports(drc, tmp_path, monkeypatch, rc, writes_report):
-    def fake_run(cmd, stdout):
+    def fake_run(cmd, **kwargs):
         if writes_report:
             _lyrdb(tmp_path / "art.drc.lyrdb")
         return subprocess.CompletedProcess(cmd, rc)
@@ -276,3 +278,81 @@ def test_main_fails_when_only_the_control_trips_an_unexpected_rule(drc, tmp_path
     assert "M1.2a x1" not in out
     assert out.endswith(f"{gds.name}: 0 violation(s) caused by the artwork"
                         ", and 1 unexpected rule(s) on the empty control\n")
+
+
+def test_summary_appends_real_inputs_and_both_verdicts(drc, tmp_path, monkeypatch):
+    monkeypatch.setattr(drc, "REPO_ROOT", tmp_path)
+    metadata = tmp_path / "gf180mcuD/.config/nodeinfo.json"
+    metadata.parent.mkdir(parents=True)
+    commit = "a" * 40
+    metadata.write_text(json.dumps({"commit": {"open_pdks": commit}}))
+
+    def version(cmd, **kwargs):
+        assert cmd == ["klayout", "-v"]
+        return subprocess.CompletedProcess(cmd, 0, stdout="KLayout 0.30.14\n")
+
+    monkeypatch.setattr(subprocess, "run", version)
+    ledger = tmp_path / "results.jsonl"
+    for art, ctl, expected_status in [({"M1.4": 2}, {"M1.4": 2}, 0),
+                                      ({"M1.4": 3}, {"M1.4": 2, OTHER: 1}, 1)]:
+        gds, _ = _deck(drc, monkeypatch, tmp_path, art, ctl)
+        sys.argv.extend(["--summary", str(ledger)])
+        assert drc.main() == expected_status
+        row = json.loads(ledger.read_text().splitlines()[-1])
+        assert row == {
+            "gds": "art.gds", "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+            "top_cell": "art", "variant": "D",
+            "deck": "gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc",
+            "pdk_commit": commit, "klayout_version": "0.30.14",
+            "die_rules": sorted(DIE_RULES),
+            "artwork_counts": {**dict.fromkeys(DIE_RULES, 0), **art},
+            "control_counts": {**dict.fromkeys(DIE_RULES, 0), **ctl},
+            "artwork_violations": expected_status,
+            "unexpected_control_rules": [OTHER] if expected_status else [],
+            "verdict": "failed" if expected_status else "clean",
+        }
+    assert [json.loads(line)["verdict"] for line in ledger.read_text().splitlines()] == ["clean", "failed"]
+
+
+def test_check_records_uses_latest_result_for_current_inputs(tmp_path, monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    from check_drc_records import check_records
+
+    path = "art/owl/build/art.gds"
+    gds = tmp_path / path
+    gds.parent.mkdir(parents=True)
+    gds.write_bytes(b"committed macro")
+    pins = {"PDK_COMMIT": "a" * 40, "KLAYOUT_VERSION": "0.30.14"}
+    workflow = tmp_path / ".github/workflows/ci.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(json.dumps({"env": pins}))
+    ledger = tmp_path / "layout/pdk-drc.jsonl"
+    ledger.parent.mkdir()
+    row = {
+        "gds": path, "sha256": hashlib.sha256(gds.read_bytes()).hexdigest(),
+        "pdk_commit": pins["PDK_COMMIT"], "klayout_version": pins["KLAYOUT_VERSION"],
+        "deck": "gf180mcuD/libs.tech/klayout/tech/drc/gf180mcu.drc", "variant": "D",
+        "top_cell": "art", "die_rules": sorted(DIE_RULES),
+        "artwork_counts": dict.fromkeys(DIE_RULES, 0), "control_counts": dict.fromkeys(DIE_RULES, 0),
+        "verdict": "clean", "artwork_violations": 0, "unexpected_control_rules": [],
+    }
+
+    def rejected():
+        assert check_records(tmp_path) == 1
+        assert path in capsys.readouterr().err
+
+    rejected()  # No ledger.
+    for change in [{"gds": "art/other/build/art.gds"}, {"pdk_commit": "b" * 40},
+                   {"klayout_version": "0.30.12"}, {"control_counts": {}},
+                   {"artwork_counts": {**row["artwork_counts"], "M1.4": 1}},
+                   {"control_counts": {**row["control_counts"], OTHER: 1}}]:
+        ledger.write_text(json.dumps({**row, **change}) + "\n")
+        rejected()
+    ledger.write_text(json.dumps(row) + "\n")
+    assert check_records(tmp_path) == 0
+    gds.write_bytes(b"rebuilt")
+    rejected()
+    gds.write_bytes(b"committed macro")
+    with ledger.open("a") as fp:
+        fp.write(json.dumps({**row, "verdict": "failed"}) + "\n")
+    rejected()  # An earlier clean entry cannot mask a later failed run.
