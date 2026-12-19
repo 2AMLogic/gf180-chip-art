@@ -23,9 +23,13 @@ Design stage: layout-DRC-LVS-clean
      integrator reads without parsing the prose below, so the keys, their
      spelling, and their order do not change.
 
-     Area (measured, post-layout): the as-built area of a DRC-clean,
-     LVS-matched layout, as a number with units, taken from this repo's own
-     committed measurement. Never a target, a plan, or an estimate.
+     Area (measured, post-layout): the as-built area of a DRC-clean layout
+     that is LVS-matched wherever LVS applies, as a number with units, taken
+     from this repo's own committed measurement. LVS is inapplicable only to
+     a floating-metal macro with no nets, the reading decided in #25 and
+     recorded below for layout-DRC-LVS-clean. A layout with a net is
+     measured only with an LVS match against its own schematic.
+     Never a target, a plan, or an estimate.
 
      Design stage: exactly one token, from this ladder, in order —
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
