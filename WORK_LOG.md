@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-19
+
+- **PR #23**: feat(drc): record and verify pinned results for each macro
+- **Issue #21** (closed): Record the PDK DRC verdict per committed macro and gate it in CI; bring the README macro list in line with art/
+
 ### 2026-12-17
 
 - **PR #17**: Bump Repo Skills 0.28.1 -> 0.29.20
