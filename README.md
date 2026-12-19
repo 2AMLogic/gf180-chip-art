@@ -31,19 +31,30 @@ Design stage: spec
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
      — describing what this repo has produced and recorded evidence for. -->
 
-Generated so far: the owl at 140, 200 and 300 µm square, the wafer.space
-logo at 140 and 200 µm square, and the swatch, 296.8 × 248.8 µm
-(`art/*/build/*.json`). All are clean under
-`klt drc --deck gf180mcu`, but that curated deck does not model slotting,
-wide-metal spacing or the top-metal rules. The stage above moves up only once
-CI's run of the PDK's own KLayout runset is green on all of them and the result is
-recorded. That run compares each macro with an empty cell of the same
-outline. On any lone macro the empty cell trips nine whole-die fill and
-coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4, MT.3, PL.8), which the die's
-fill meets. For these nine rules, only counts above the control's count against
-the artwork. All other findings count in full, and any unexpected rule on the
-control fails the check. The cells are floating metal with no nets, so LVS has
-nothing to compare.
+The 15 committed macros are listed below. Each GDS filename and top cell
+starts with `gf180_chip_art__`.
+
+| Artwork | Macro name after the prefix | Size in µm, in the same order |
+|---|---|---|
+| Owl | `owl_140`, `owl_166`, `owl_200`, `owl_300` | 140 × 140, 166 × 122, 200 × 200, 300 × 300 |
+| wafer.space | `wafer_space_140`, `wafer_space_171`, `wafer_space_200` | 140 × 140, 171 × 142, 200 × 200 |
+| wafer.space v2 | `wafer_space_v2_140`, `wafer_space_v2_171`, `wafer_space_v2_200` | 140 × 140, 171 × 142, 200 × 200 |
+| DeepAI | `deepai_140`, `deepai_166`, `deepai_200` | 140 × 140, 166 × 142, 200 × 200 |
+| Calibration swatch | `swatch` | 296.8 × 248.8 |
+| Corner swatch | `corner_swatch` | 176 × 176 |
+
+All 15 passed the PDK's own KLayout runset for variant D with zero
+artwork-caused violations and zero unexpected findings on the empty control.
+This runset covers slotting, wide-metal spacing and top-metal rules omitted
+by the curated `klt drc --deck gf180mcu` check. CI checks the committed
+[DRC ledger](layout/pdk-drc.jsonl) and reruns the PDK deck. Advancing the
+design stage requires a green CI deck run and a recorded result for every macro.
+
+The control has the same outline as the artwork. For nine whole-die fill
+and coverage rules (DCF.1a, DCF.1b, M1.4 to M5.4, MT.3, PL.8), only
+counts above the control's count against the artwork. All other artwork
+findings count in full, and any other rule firing on the control fails the
+check. The cells are floating metal with no nets, so LVS has nothing to compare.
 
 **What is not here yet, on purpose:**
 
@@ -119,10 +130,11 @@ These are model predictions, auto-exposed for the oblique views (the gain is
 in the build JSON). The owl is **not** under this repository's Apache
 licence: see [`art/owl/NOTICE`](art/owl/NOTICE).
 
-It comes in three sizes. **140 µm** fits a die corner: the PDK's corner
+It comes in four sizes. **140 µm** fits a die corner: the PDK's corner
 cell (`gf180mcu_fd_io__cor`) leaves a square of about 144 µm free at the die
 corner on every drawn layer, which is why the template's own logo is
-143.25 µm. **200 and 300 µm** are for the core, if area remains.
+143.25 µm. The **166 × 122 µm** variant has a bevelled corner.
+**200 and 300 µm** are for the core, if area remains.
 
 ## The wafer.space logo
 
@@ -211,10 +223,11 @@ starts the reviews over.
 ```
 src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, builder, CLI
 art/                 artwork specs and committed macros (art/owl, art/wafer_space, art/wafer_space_v2 and art/deepai are marks: see each NOTICE)
-scripts/             PDK DRC runner used by CI
+scripts/             PDK DRC runner and offline record check used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks
-layout/ spec/        klt toolchain pin; ratified spec and decision records
+layout/              PDK DRC ledger and klt toolchain pin
+spec/                ratified spec and decision records
 WORK_LOG.md          merged PRs and closed issues, maintained by the Guide role
 WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide role
 ```

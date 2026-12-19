@@ -28,6 +28,8 @@ jobs:
         run: pip install -e '.[test]'
       - name: Unit tests
         run: pytest -q
+      - name: Check committed PDK DRC records
+        run: python3 scripts/check_drc_records.py
       - name: Committed macros are what the generator makes
         run: |
           # Enumerate the specs so a new artwork is covered without editing this step.
