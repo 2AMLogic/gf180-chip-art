@@ -12,6 +12,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-19
 
+- **PR #36**: test: gate committed macros against spec rows T2, T4 and T5
+- **Issue #35** (closed): Gate committed macro build artifacts against spec rows T2, T4 and T5 in pytest and CI
+- **PR #34**: docs: align the README Area definition with the netless LVS reading
+- **Issue #32** (closed): README: the Area field's definition still requires an LVS match a netless macro cannot make
 - **PR #31**: docs: advance design stage and record the netless LVS reading
 - **Issue #25** (closed): Decide whether the committed DRC evidence advances Design stage, and reconcile the README prose with the field
 - **PR #27**: docs: propose target spec and DR-0001 with a README table guard
