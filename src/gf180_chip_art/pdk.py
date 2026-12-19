@@ -2,9 +2,10 @@
 
 Every number here is read from the PDK's KLayout DRC deck
 (libs.tech/klayout/tech/drc) or its 2.5D view (libs.tech/klayout/tech/d25),
-not remembered. ``tests/test_pdk_facts.py`` re-reads them from an installed
-PDK when one is available, so a drifted value fails a test instead of a
-precheck.
+not remembered, except the GDSII record bound at the end, which comes from
+the stream format. ``tests/test_pdk_facts.py`` re-reads the PDK numbers from
+an installed PDK when one is available, so a drifted value fails a test
+instead of a precheck.
 """
 
 from __future__ import annotations
@@ -72,6 +73,20 @@ M5_BOTTOM_UM = _M5_Z0
 # metal fill out of the artwork.
 PR_BOUNDARY = (0, 0)
 PMNDMY = (152, 5)
+
+# A GDSII record's length is a two-byte count of its own bytes, header
+# included, and a reader that keeps that count signed takes no record above
+# 0x7FFF bytes. An XY record is a four-byte header and eight bytes a
+# coordinate, and KLayout repeats a polygon's first point to close it, so
+# 4094 is the most hull vertices a polygon can have and still be one record:
+# 4095 points, 32764 bytes. KLayout's own reader takes a longer record's
+# length as unsigned, which is how deepai_200 came to carry a polygon of
+# 4240 vertices while passing every check here; a reader that keeps the
+# length signed cannot read that record. So a committed macro may not carry
+# a record above the bound: write_macro splits polygons at it, and
+# tests/test_committed_macros.py reads every committed GDS's records raw.
+GDS2_MAX_RECORD_BYTES = 0x7FFF
+GDS2_MAX_VERTEX_COUNT = (GDS2_MAX_RECORD_BYTES - 4) // 8 - 1
 
 
 def layer(name: str) -> Layer:
