@@ -45,3 +45,30 @@ appended lines so earlier runs remain readable. The checker uses the last
 entry matching each path, hash and pair of CI pins. A failed run for those
 inputs supersedes an earlier pass. The runner also writes the artwork's raw
 `.drc.lyrdb` beside its GDS.
+
+## Measured area
+
+[`area.json`](area.json) is the post-layout area of every macro in
+`art/*/build/*.gds`, read from each GDS with the `klayout` Python package by
+[`scripts/measure_area.py`](../scripts/measure_area.py). For each macro it
+gives the bounding box, the PR boundary (0/0), the die area the macro
+reserves, and the PMNDMY (152/5), the area kept free of dummy fill, as
+integer database units with exact `µm²` and `mm²`. The README's
+`Area (measured, post-layout)` line is the record's `readme_line`: the
+smallest and largest PR-boundary area over the macros. PMNDMY is a keep-out
+area, never a smaller footprint: on a staircase macro it is part of the
+boundary.
+
+A macro enters the record only when the last record for its path in
+`pdk-drc.jsonl` is clean and carries the GDS's SHA-256, so a changed macro is
+measured once its DRC record is appended. Any macro without one fails the
+run, naming it, and nothing is written. With the project dependencies
+installed, from the repository root:
+
+```sh
+python3 scripts/measure_area.py
+```
+
+Commit the record with the GDS files it measures. `pytest -q` measures the
+committed macros again and fails if the record, the GDS files, the DRC
+ledger and the README's line disagree.

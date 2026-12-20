@@ -21,16 +21,17 @@ def record_key(row: dict) -> tuple:
     return row["gds"], row["sha256"], row["pdk_commit"], row["klayout_version"]
 
 
-def load_ledger(ledger: Path) -> dict | None:
-    """The last record for each key, or None when a line is not a record
-    (reported on stderr)."""
+def load_ledger(ledger: Path, key=record_key) -> dict | None:
+    """The last record for each value of ``key``, or None when a line is not a
+    record (reported on stderr). A record is matched by ``record_key`` unless
+    ``key`` says otherwise, as the area measurement's per-path binding does."""
     latest = {}
     if ledger.exists():
         with ledger.open(encoding="utf-8") as records:
             for number, line in enumerate(records, 1):
                 try:
                     row = json.loads(line)
-                    latest[record_key(row)] = row
+                    latest[key(row)] = row
                 except (ValueError, KeyError, TypeError) as exc:
                     print(f"{ledger}:{number}: invalid record ({exc})", file=sys.stderr)
                     return None

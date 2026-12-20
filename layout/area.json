@@ -1,0 +1,665 @@
+{
+  "drc_ledger": "layout/pdk-drc.jsonl",
+  "macros": {
+    "art/corner_swatch/build/gf180_chip_art__corner_swatch.gds": {
+      "bbox": {
+        "area_dbu2": 30976000000,
+        "area_mm2": "0.030976",
+        "area_um2": "30976",
+        "box_dbu": [
+          0,
+          0,
+          176000,
+          176000
+        ],
+        "size_um": [
+          "176",
+          "176"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 13733760000,
+        "area_mm2": "0.01373376",
+        "area_um2": "13733.76",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 30976000000,
+        "area_mm2": "0.030976",
+        "area_um2": "30976",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "97fbee598984decf44381ff6899573ad33535efc1076a6d4e02e3e4fa7cf01c9",
+      "top_cell": "gf180_chip_art__corner_swatch"
+    },
+    "art/deepai/build/gf180_chip_art__deepai_140.gds": {
+      "bbox": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "box_dbu": [
+          0,
+          0,
+          140000,
+          140000
+        ],
+        "size_um": [
+          "140",
+          "140"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "c7e2eae4df895cc405319ffaead24a7966c1fb4f18cd80a379eaa51afd3c262c",
+      "top_cell": "gf180_chip_art__deepai_140"
+    },
+    "art/deepai/build/gf180_chip_art__deepai_166.gds": {
+      "bbox": {
+        "area_dbu2": 23572000000,
+        "area_mm2": "0.023572",
+        "area_um2": "23572",
+        "box_dbu": [
+          0,
+          0,
+          166000,
+          142000
+        ],
+        "size_um": [
+          "166",
+          "142"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 23122000000,
+        "area_mm2": "0.023122",
+        "area_um2": "23122",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 23572000000,
+        "area_mm2": "0.023572",
+        "area_um2": "23572",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "0229a2b8c057c0f732e934c7ef119a8009a30cb3107da7ba069a8c612b88f20b",
+      "top_cell": "gf180_chip_art__deepai_166"
+    },
+    "art/deepai/build/gf180_chip_art__deepai_200.gds": {
+      "bbox": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "box_dbu": [
+          0,
+          0,
+          200000,
+          200000
+        ],
+        "size_um": [
+          "200",
+          "200"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "422cce9e061044279c5e9a9605a5d5a6491d9e3940b8a275835f4d5a42f33dd6",
+      "top_cell": "gf180_chip_art__deepai_200"
+    },
+    "art/owl/build/gf180_chip_art__owl_140.gds": {
+      "bbox": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "box_dbu": [
+          0,
+          0,
+          140000,
+          140000
+        ],
+        "size_um": [
+          "140",
+          "140"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "8220abdec595bcf45d66322e4c635ceab4cbc1727840ba1412ceffc02695540f",
+      "top_cell": "gf180_chip_art__owl_140"
+    },
+    "art/owl/build/gf180_chip_art__owl_166.gds": {
+      "bbox": {
+        "area_dbu2": 20252000000,
+        "area_mm2": "0.020252",
+        "area_um2": "20252",
+        "box_dbu": [
+          0,
+          0,
+          166000,
+          122000
+        ],
+        "size_um": [
+          "166",
+          "122"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 20202000000,
+        "area_mm2": "0.020202",
+        "area_um2": "20202",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 20252000000,
+        "area_mm2": "0.020252",
+        "area_um2": "20252",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "da43004e2f55e294c7527643a8d6357df749f4dad4dfbbf94f5e4468a328a37b",
+      "top_cell": "gf180_chip_art__owl_166"
+    },
+    "art/owl/build/gf180_chip_art__owl_200.gds": {
+      "bbox": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "box_dbu": [
+          0,
+          0,
+          200000,
+          200000
+        ],
+        "size_um": [
+          "200",
+          "200"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "1668263ecc17d1cc7d74d0a020b5cec0a5e52c55158dbc7d01b6b9b799d5009c",
+      "top_cell": "gf180_chip_art__owl_200"
+    },
+    "art/owl/build/gf180_chip_art__owl_300.gds": {
+      "bbox": {
+        "area_dbu2": 90000000000,
+        "area_mm2": "0.09",
+        "area_um2": "90000",
+        "box_dbu": [
+          0,
+          0,
+          300000,
+          300000
+        ],
+        "size_um": [
+          "300",
+          "300"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 90000000000,
+        "area_mm2": "0.09",
+        "area_um2": "90000",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 90000000000,
+        "area_mm2": "0.09",
+        "area_um2": "90000",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "233a0267cd206367b5503ffa38f5dcc9692f0fdba9856b3d6a54c09d047b5610",
+      "top_cell": "gf180_chip_art__owl_300"
+    },
+    "art/swatch/build/gf180_chip_art__swatch.gds": {
+      "bbox": {
+        "area_dbu2": 73843840000,
+        "area_mm2": "0.07384384",
+        "area_um2": "73843.84",
+        "box_dbu": [
+          0,
+          0,
+          296800,
+          248800
+        ],
+        "size_um": [
+          "296.8",
+          "248.8"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 73843840000,
+        "area_mm2": "0.07384384",
+        "area_um2": "73843.84",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 73843840000,
+        "area_mm2": "0.07384384",
+        "area_um2": "73843.84",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "5d55b5b26a81dfacfe4725b8827df8a3b1410d706285da7c6bab5170190e833b",
+      "top_cell": "gf180_chip_art__swatch"
+    },
+    "art/wafer_space/build/gf180_chip_art__wafer_space_140.gds": {
+      "bbox": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "box_dbu": [
+          0,
+          0,
+          140000,
+          140000
+        ],
+        "size_um": [
+          "140",
+          "140"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "15b362f7056296a1cf97faadc483ebc7d70879e252f94adc008631db6e5a9680",
+      "top_cell": "gf180_chip_art__wafer_space_140"
+    },
+    "art/wafer_space/build/gf180_chip_art__wafer_space_171.gds": {
+      "bbox": {
+        "area_dbu2": 24282000000,
+        "area_mm2": "0.024282",
+        "area_um2": "24282",
+        "box_dbu": [
+          0,
+          0,
+          171000,
+          142000
+        ],
+        "size_um": [
+          "171",
+          "142"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 23771000000,
+        "area_mm2": "0.023771",
+        "area_um2": "23771",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 24282000000,
+        "area_mm2": "0.024282",
+        "area_um2": "24282",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "b6c92c8051e56a73c9614eaf22ae755fa954ad80f8778030b7abe0c17ac284f3",
+      "top_cell": "gf180_chip_art__wafer_space_171"
+    },
+    "art/wafer_space/build/gf180_chip_art__wafer_space_200.gds": {
+      "bbox": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "box_dbu": [
+          0,
+          0,
+          200000,
+          200000
+        ],
+        "size_um": [
+          "200",
+          "200"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "ad1cb04704ca86a93b7724b8123e1cc77f111d48709ba882f81ab0c01a201b9c",
+      "top_cell": "gf180_chip_art__wafer_space_200"
+    },
+    "art/wafer_space_v2/build/gf180_chip_art__wafer_space_v2_140.gds": {
+      "bbox": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "box_dbu": [
+          0,
+          0,
+          140000,
+          140000
+        ],
+        "size_um": [
+          "140",
+          "140"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 19600000000,
+        "area_mm2": "0.0196",
+        "area_um2": "19600",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "f978f8693ef6497d15242657a54a0c5a67138cb75d0e6261e430567897b83cab",
+      "top_cell": "gf180_chip_art__wafer_space_v2_140"
+    },
+    "art/wafer_space_v2/build/gf180_chip_art__wafer_space_v2_171.gds": {
+      "bbox": {
+        "area_dbu2": 24282000000,
+        "area_mm2": "0.024282",
+        "area_um2": "24282",
+        "box_dbu": [
+          0,
+          0,
+          171000,
+          142000
+        ],
+        "size_um": [
+          "171",
+          "142"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 23771000000,
+        "area_mm2": "0.023771",
+        "area_um2": "23771",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 24282000000,
+        "area_mm2": "0.024282",
+        "area_um2": "24282",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "78fa86bffd2868f499018f0588a05ac3f98e1efbea523b67ed688343f6863e8e",
+      "top_cell": "gf180_chip_art__wafer_space_v2_171"
+    },
+    "art/wafer_space_v2/build/gf180_chip_art__wafer_space_v2_200.gds": {
+      "bbox": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "box_dbu": [
+          0,
+          0,
+          200000,
+          200000
+        ],
+        "size_um": [
+          "200",
+          "200"
+        ]
+      },
+      "dbu_um": "0.001",
+      "drc": {
+        "klayout_version": "0.30.14",
+        "pdk_commit": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+        "verdict": "clean"
+      },
+      "pmndmy": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          152,
+          5
+        ]
+      },
+      "pr_boundary": {
+        "area_dbu2": 40000000000,
+        "area_mm2": "0.04",
+        "area_um2": "40000",
+        "layer": [
+          0,
+          0
+        ]
+      },
+      "sha256": "6e81092ee6848d1f85af8b3009ec2d73ca29a7ea2e8155ca503d8cfd6b8b6edc",
+      "top_cell": "gf180_chip_art__wafer_space_v2_200"
+    }
+  },
+  "note": "Each macro's GDS under art/*/build, read with klayout.db. A macro is here only when the last record for its path in the DRC ledger is clean and carries the GDS's SHA-256: drc repeats that record's pins and verdict, which is what makes these areas measured post-layout. Every number is exact: box_dbu and each area_dbu2 are integers in the GDS's database unit (dbu_um), and each area_um2 and area_mm2 is that integer converted with the unit, um2 = dbu2 x dbu_um^2 and mm2 = um2 x 1e-6, written as a decimal string. bbox is the top cell's bounding box over every layer, its size_um the width and height. pr_boundary (layer 0/0) is the die area the macro reserves and is the headline: readme_line, the line the README's Status block shows, gives its smallest and largest area over the macros. pmndmy (layer 152/5) is the area kept free of dummy fill; on a keep-out staircase it is part of the boundary, never a footprint smaller than what the die reserves.",
+  "readme_line": "Area (measured, post-layout): 0.0196–0.09 mm² (PR-boundary area, min–max over 15 macros; layout/area.json)",
+  "record": "post-layout area of the committed macros, measured from their GDS",
+  "summary": {
+    "headline": "pr_boundary",
+    "macros": 15,
+    "max": {
+      "area_mm2": "0.09",
+      "area_um2": "90000"
+    },
+    "min": {
+      "area_mm2": "0.0196",
+      "area_um2": "19600"
+    }
+  }
+}
