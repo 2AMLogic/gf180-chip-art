@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-20
+
+- **PR #42**: feat: record measured post-layout area per macro and cite it in README
+- **Issue #40** (closed): Measure post-layout GDS area across all 15 DRC-clean macros and bind README Area status to committed record
+
 ### 2026-12-19
 
 - **PR #39**: fix: keep every GDS record within a signed 16-bit length
