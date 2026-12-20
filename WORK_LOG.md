@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-19
 
+- **PR #39**: fix: keep every GDS record within a signed 16-bit length
+- **Issue #37** (closed): Committed deepai_200 GDS carries an XY record above the 0x8000 length ceiling
 - **PR #36**: test: gate committed macros against spec rows T2, T4 and T5
 - **Issue #35** (closed): Gate committed macro build artifacts against spec rows T2, T4 and T5 in pytest and CI
 - **PR #34**: docs: align the README Area definition with the netless LVS reading
