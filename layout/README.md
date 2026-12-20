@@ -60,10 +60,11 @@ area, never a smaller footprint: on a staircase macro it is part of the
 boundary.
 
 A macro enters the record only when the last record for its path in
-`pdk-drc.jsonl` is clean and carries the GDS's SHA-256, so a changed macro is
-measured once its DRC record is appended. Any macro without one fails the
-run, naming it, and nothing is written. With the project dependencies
-installed, from the repository root:
+`pdk-drc.jsonl` is clean, carries the GDS's SHA-256 and matches the PDK
+commit and KLayout version pinned in the CI workflow. After changing a
+macro or either pin, append fresh DRC evidence before measuring. Any macro
+without an eligible record fails the run, naming it, and nothing is
+written. With the project dependencies installed, from the repository root:
 
 ```sh
 python3 scripts/measure_area.py

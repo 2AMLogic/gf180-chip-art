@@ -1157,6 +1157,40 @@ def test_the_last_drc_record_for_a_path_decides_what_is_measured(probe, records,
         assert area.measurements(tmp_path) == (None, [f"{path}: {problem.format(sha=_sha(probe['gds']))}"])
 
 
+@pytest.mark.parametrize("field, value", [
+    ("pdk_commit", "b" * 40),
+    ("klayout_version", "0.30.13"),
+    ("pdk_commit", None),
+    ("klayout_version", None),
+])
+def test_a_wrong_or_missing_pin_on_the_last_drc_record_prevents_publication(
+        probe, records, area, tmp_path, monkeypatch, capsys, field, value):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    _record(tmp_path, records, gds, pins)
+    out = tmp_path / "area.json"
+    monkeypatch.setattr(area, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["measure_area.py", "--output", str(out)])
+    assert area.main() == 0
+    original = out.read_bytes()
+    capsys.readouterr()
+
+    ledger = tmp_path / records.LEDGER
+    row = json.loads(_text(ledger).splitlines()[-1])
+    if value is None:
+        del row[field]
+    else:
+        row[field] = value
+    with ledger.open("a", encoding="utf-8") as fp:
+        fp.write(json.dumps(row) + "\n")
+
+    problem = f"{path}: the latest DRC record has {field} {value!r}, expected CI pin {pins[field.upper()]!r}"
+    assert area.measurements(tmp_path) == (None, [problem])
+    assert area.main() == 1
+    assert capsys.readouterr().err.splitlines() == [problem]
+    assert out.read_bytes() == original
+
+
 def _commit(root: Path, area) -> dict:
     """Write what ``area`` measures under ``root`` as its committed record."""
     record = _measured(root, area)
@@ -1264,6 +1298,7 @@ def test_a_gds_that_is_not_one_cell_with_something_in_it_is_not_measured(probe, 
 
 
 def test_the_script_writes_nothing_while_a_macro_has_no_measured_area(probe, area, tmp_path, monkeypatch, capsys):
+    _pins(tmp_path)
     out = tmp_path / "area.json"
     monkeypatch.setattr(area, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["measure_area.py", "--output", str(out)])

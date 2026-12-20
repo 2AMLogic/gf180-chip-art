@@ -6,8 +6,8 @@ post-layout)`` line cites.
     scripts/measure_area.py                      # rewrite layout/area.json
     scripts/measure_area.py --output OTHER.json  # write the record elsewhere
 
-Needs the ``klayout`` Python package, and nothing beyond this folder: no
-``klayout`` binary and no PDK.
+Needs the ``klayout`` and ``pyyaml`` Python packages, the committed ledger and
+the CI workflow: no ``klayout`` binary and no PDK.
 
 ``klayout.db`` reads each GDS under art/*/build. Three areas are taken in
 integer database units and converted exactly, with the file's database unit,
@@ -17,7 +17,8 @@ area kept free of dummy fill. On a keep-out staircase the PMNDMY is part of
 the boundary, so it is never a footprint smaller than what the die reserves.
 
 A macro is measured only against the DRC ledger, layout/pdk-drc.jsonl: the
-last record for the macro's path must be clean and carry the GDS's SHA-256.
+last record for the macro's path must be clean, carry the GDS's SHA-256,
+and match the CI workflow's PDK commit and KLayout version.
 A macro without that record has no measured post-layout area. The run then
 fails naming each such macro and writes nothing.
 
@@ -45,8 +46,8 @@ LAYERS = dict(zip(("pr_boundary", "pmndmy"), BOUNDARY_LAYERS, strict=True))
 DRC_FIELDS = ("pdk_commit", "klayout_version", "verdict")
 NOTE = (
     "Each macro's GDS under art/*/build, read with klayout.db. A macro is here only when the last "
-    "record for its path in the DRC ledger is clean and carries the GDS's SHA-256: drc repeats that "
-    "record's pins and verdict, which is what makes these areas measured post-layout. Every number "
+    "record for its path in the DRC ledger is clean, carries the GDS's SHA-256 and matches the CI "
+    "workflow's PDK commit and KLayout version. drc repeats that record's pins and verdict. Every number "
     "is exact: box_dbu and each area_dbu2 are integers in the GDS's database unit (dbu_um), and each "
     "area_um2 and area_mm2 is that integer converted with the unit, um2 = dbu2 x dbu_um^2 and "
     "mm2 = um2 x 1e-6, written as a decimal string. bbox is the top cell's bounding box over every "
@@ -119,12 +120,13 @@ def describe(macros: dict) -> dict:
 
 
 def measurements(root: Path) -> tuple[dict | None, list[str]]:
-    """The area record for the macros under ``root``, or None and one line per
-    macro that has no measured post-layout area."""
+    """The area record for the macros under ``root``, or None and problems
+    describing which macros have no measured post-layout area."""
     ledger = check_drc_records.LEDGER
     latest = check_drc_records.load_ledger(root / ledger, key=lambda row: row["gds"])
     if latest is None:
         return None, [f"{ledger}: a line is not a record"]
+    pins = check_drc_records.ci_pins(root)
     macros, problems = {}, []
     for gds in sorted(root.glob("art/*/build/*.gds")):
         path = gds.relative_to(root).as_posix()
@@ -132,15 +134,24 @@ def measurements(root: Path) -> tuple[dict | None, list[str]]:
         row = latest.get(path)
         if row is None:
             problems.append(f"{path}: no DRC record, so no measured post-layout area")
-        elif row.get("sha256") != digest:
+            continue
+        if row.get("sha256") != digest:
             problems.append(f"{path}: the latest DRC record is for SHA-256 {row.get('sha256')}, not {digest}")
-        elif not check_drc_records.clean_record(row):
+            continue
+        pin_problems = [
+            f"{path}: the latest DRC record has {field} {row.get(field)!r}, expected CI pin {expected!r}"
+            for field, expected in pins.items() if row.get(field) != expected
+        ]
+        if pin_problems:
+            problems.extend(pin_problems)
+            continue
+        if not check_drc_records.clean_record(row):
             problems.append(f"{path}: the latest DRC record is incomplete or not clean")
-        else:
-            try:
-                macros[path] = {"sha256": digest, "drc": {key: row[key] for key in DRC_FIELDS}, **measure(gds)}
-            except ValueError as exc:
-                problems.append(f"{path}: {exc}")
+            continue
+        try:
+            macros[path] = {"sha256": digest, "drc": {key: row[key] for key in DRC_FIELDS}, **measure(gds)}
+        except ValueError as exc:
+            problems.append(f"{path}: {exc}")
     if not macros and not problems:
         problems.append("no macro GDS under art/*/build")
     if problems:

@@ -35,7 +35,8 @@ Design stage: layout-DRC-LVS-clean
      over the committed macros, in mm², the die area each macro reserves.
      It is the readme_line of layout/area.json, the record that
      scripts/measure_area.py writes from each GDS with KLayout, binding
-     every macro to the clean DRC record for its GDS's SHA-256. Change the
+     every macro to the latest DRC record for its path, which must be clean,
+     match its GDS's SHA-256 and match the CI toolchain pins. Change the
      line only by re-running that script: tests/test_committed_macros.py
      fails if the line, the record, the GDS files and the DRC ledger
      disagree.
