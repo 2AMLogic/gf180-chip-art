@@ -21,16 +21,17 @@ def record_key(row: dict) -> tuple:
     return row["gds"], row["sha256"], row["pdk_commit"], row["klayout_version"]
 
 
-def load_ledger(ledger: Path) -> dict | None:
-    """The last record for each key, or None when a line is not a record
-    (reported on stderr)."""
+def load_ledger(ledger: Path, key=record_key) -> dict | None:
+    """The last record for each value of ``key``, or None when a line is not a
+    record (reported on stderr). A record is matched by ``record_key`` unless
+    ``key`` says otherwise, as the area measurement's per-path binding does."""
     latest = {}
     if ledger.exists():
         with ledger.open(encoding="utf-8") as records:
             for number, line in enumerate(records, 1):
                 try:
                     row = json.loads(line)
-                    latest[record_key(row)] = row
+                    latest[key(row)] = row
                 except (ValueError, KeyError, TypeError) as exc:
                     print(f"{ledger}:{number}: invalid record ({exc})", file=sys.stderr)
                     return None
@@ -54,8 +55,14 @@ def clean_record(row: dict) -> bool:
     return not hard and not unexpected
 
 
+def ci_pins(root: Path) -> dict[str, str]:
+    """The workflow's DRC toolchain pins, named as in a ledger record."""
+    env = yaml.safe_load((root / ".github/workflows/ci.yml").read_text(encoding="utf-8"))["env"]
+    return {"pdk_commit": env["PDK_COMMIT"], "klayout_version": env["KLAYOUT_VERSION"]}
+
+
 def check_records(root: Path) -> int:
-    pins = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())["env"]
+    pins = ci_pins(root)
     latest = load_ledger(root / LEDGER)
     if latest is None:
         return 1
@@ -64,7 +71,7 @@ def check_records(root: Path) -> int:
     for gds in sorted(root.glob("art/*/build/*.gds")):
         path = gds.relative_to(root).as_posix()
         digest = hashlib.sha256(gds.read_bytes()).hexdigest()
-        row = latest.get((path, digest, pins["PDK_COMMIT"], pins["KLAYOUT_VERSION"]))
+        row = latest.get((path, digest, pins["pdk_commit"], pins["klayout_version"]))
         if row is None:
             print(f"{path}: missing DRC record for SHA-256 {digest} and the CI pins", file=sys.stderr)
             failed = True

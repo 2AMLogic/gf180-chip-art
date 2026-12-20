@@ -1,14 +1,17 @@
 """The macros committed under art/*/build/, held to what spec/target-spec.md
 says scores rows T2, T4 and T5, to the README's macro table, to their current
-PDK DRC records and to the GDSII record bound in pdk.py. Each check reads the
-committed files themselves, in CI's ``pytest -q``, and each has a negative
-control on a synthetic macro in tmp_path that fails for that one defect."""
+PDK DRC records and to the GDSII record bound in pdk.py, and the post-layout
+area record, layout/area.json, held to the GDS files, the DRC records and the
+README's Area line. Each check reads the committed files themselves, in CI's
+``pytest -q``, and each has a negative control on a synthetic macro in
+tmp_path that fails for that one defect."""
 
 import hashlib
 import json
 import math
 import re
 import struct
+import subprocess
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -990,3 +993,316 @@ def test_a_gds_whose_polygon_overruns_the_vertex_bound_fails(tmp_path):
     assert _record_problems(CELL, gds) == [
         f"{CELL}: record type 0x{_XY_RECORD:02x} is {4 + 8 * points} bytes ({points} points), over the "
         f"{pdk.GDS2_MAX_RECORD_BYTES} a signed 16-bit record length can hold"]
+
+
+AREA = "layout/area.json"
+AREA_KEY = "Area (measured, post-layout)"
+STAGE_KEY = "Design stage"
+_STATUS = re.compile(r"^## Status\n+```\n(.*?)\n```", re.M | re.S)
+_README = "intro\n\n## Status\n\n```\n{}\n```\n\n## How it works\n\n```\na ──► b\n```\n"
+_STAGE_LINE = "Design stage: layout-DRC-LVS-clean"
+_WHOLE_4X3 = {"area_dbu2": 12000000, "area_um2": "12", "area_mm2": "0.000012"}
+_AREA_LINE = ("Area (measured, post-layout): 0.000012–0.000012 mm² "
+              "(PR-boundary area, min–max over 1 macros; layout/area.json)")
+
+
+@pytest.fixture(scope="module")
+def area():
+    """``scripts/measure_area.py``, the post-layout area measurement behind layout/area.json."""
+    sys.path.insert(0, str(SCRIPTS))
+    import measure_area
+
+    return measure_area
+
+
+def _sha(gds: Path) -> str:
+    return hashlib.sha256(gds.read_bytes()).hexdigest()
+
+
+def _differences(was, now, where: str) -> list[str]:
+    """Where ``was``, the committed area record, and ``now``, what the GDS files
+    measure, differ: one line per value that does not match."""
+    if isinstance(was, dict) and isinstance(now, dict):
+        only_was = [f"{where}.{key}: in the committed record, not in what the GDS files measure"
+                    for key in sorted(set(was) - set(now))]
+        only_now = [f"{where}.{key}: in what the GDS files measure, not in the committed record"
+                    for key in sorted(set(now) - set(was))]
+        return only_was + only_now + [line for key in sorted(set(was) & set(now))
+                                      for line in _differences(was[key], now[key], f"{where}.{key}")]
+    return [] if was == now else [f"{where}: committed {was!r}, measured {now!r}"]
+
+
+def _area_problems(root: Path, area) -> list[str]:
+    """The committed area record under ``root`` is what the GDS files there
+    measure now, each macro bound to the clean DRC record for its bytes."""
+    fresh, problems = area.measurements(root)
+    if problems:
+        return problems
+    try:
+        committed = _load(root / AREA)
+    except (OSError, ValueError) as exc:
+        return [f"{AREA}: not a record ({exc})"]
+    return _differences(committed, fresh, AREA)
+
+
+def _status_block(text: str) -> list[str] | None:
+    """The lines of the fenced block under ``## Status``, or None without one."""
+    block = _STATUS.search(text)
+    return None if block is None else block[1].split("\n")
+
+
+def _readme_area_problems(text: str, record: dict) -> list[str]:
+    """The README's status block keeps its two keys and their order, and its
+    Area line says what the committed area record's ``readme_line`` says."""
+    lines = _status_block(text)
+    if lines is None:
+        return ["README.md: no fenced status block under ## Status"]
+    keys = [line.partition(":")[0] for line in lines]
+    if keys != [AREA_KEY, STAGE_KEY]:
+        return [f"README.md: the status keys are {keys}, not {[AREA_KEY, STAGE_KEY]}"]
+    said = lines[0].removeprefix(AREA_KEY + ": ")
+    cited = str(record.get("readme_line", "")).removeprefix(AREA_KEY + ": ")
+    return [] if said == cited else [f"README.md: {AREA_KEY}: says {said!r}; the record says {cited!r}"]
+
+
+def test_the_committed_area_record_is_what_the_gds_files_measure(area):
+    assert _area_problems(REPO, area) == []
+
+
+def test_every_committed_macro_is_measured_against_a_clean_drc_record_for_its_bytes():
+    record = _load(REPO / AREA)
+    assert sorted(record["macros"]) == [gds.relative_to(REPO).as_posix() for gds in COMMITTED]
+    for gds in COMMITTED:
+        entry = record["macros"][gds.relative_to(REPO).as_posix()]
+        assert (entry["sha256"], entry["drc"]["verdict"], entry["top_cell"]) == (_sha(gds), "clean", gds.stem)
+
+
+def test_the_committed_area_record_is_byte_for_byte_what_the_script_writes(area, tmp_path):
+    out = tmp_path / "area.json"
+    proc = subprocess.run([sys.executable, str(SCRIPTS / "measure_area.py"), "--output", str(out)],
+                          check=False, capture_output=True, text=True)
+    assert (proc.returncode, proc.stderr) == (0, "")
+    assert out.read_bytes() == (REPO / AREA).read_bytes()
+
+
+def test_the_readme_area_line_cites_the_committed_record():
+    assert _readme_area_problems(_text(REPO / "README.md"), _load(REPO / AREA)) == []
+
+
+def test_the_readme_line_says_what_the_record_says_and_keeps_its_keys():
+    record = _load(REPO / AREA)
+    line = record["readme_line"]
+    value = line.removeprefix(AREA_KEY + ": ")
+    stale = _readme_area_problems(_text(REPO / "README.md").replace(line, f"{AREA_KEY}: not yet measured"), record)
+    assert stale == [f"README.md: {AREA_KEY}: says 'not yet measured'; the record says {value!r}"]
+    for text, problem in [
+        (_README.format(f"{line}\n{_STAGE_LINE}"), []),
+        (_README.format(f"{line}0\n{_STAGE_LINE}"),
+         [f"README.md: {AREA_KEY}: says {value + '0'!r}; the record says {value!r}"]),
+        (_README.format(f"{_STAGE_LINE}\n{line}"),
+         [f"README.md: the status keys are ['{STAGE_KEY}', '{AREA_KEY}'], not ['{AREA_KEY}', '{STAGE_KEY}']"]),
+        (_README.format(f"{line}\n{_STAGE_LINE}\nextra: 1"),
+         [f"README.md: the status keys are ['{AREA_KEY}', '{STAGE_KEY}', 'extra'], not ['{AREA_KEY}', '{STAGE_KEY}']"]),
+        ("## Status\n\nNothing fenced.\n", ["README.md: no fenced status block under ## Status"]),
+    ]:
+        assert _readme_area_problems(text, record) == problem, text
+    assert _readme_area_problems(_README.format(f"{line}\n{_STAGE_LINE}"), {}) == [
+        f"README.md: {AREA_KEY}: says {value!r}; the record says ''"]
+
+
+def _measured(root: Path, area) -> dict:
+    """What ``area`` measures under ``root``, where every macro must be measurable."""
+    record, problems = area.measurements(root)
+    assert problems == []
+    return record
+
+
+def test_a_macro_is_measured_against_the_clean_drc_record_for_its_bytes(probe, records, area, tmp_path):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    assert area.measurements(tmp_path) == (None, [f"{path}: no DRC record, so no measured post-layout area"])
+    _record(tmp_path, records, gds, pins)
+    record = _measured(tmp_path, area)
+    assert record["macros"] == {path: {
+        "sha256": _sha(gds), "top_cell": CELL, "dbu_um": "0.001",
+        "drc": {"pdk_commit": pins["PDK_COMMIT"], "klayout_version": pins["KLAYOUT_VERSION"], "verdict": "clean"},
+        "bbox": {"box_dbu": [0, 0, 4000, 3000], "size_um": ["4", "3"], **_WHOLE_4X3},
+        "pr_boundary": {"layer": [0, 0], **_WHOLE_4X3},
+        "pmndmy": {"layer": [152, 5], **_WHOLE_4X3},
+    }}
+    assert record["summary"] == {"headline": "pr_boundary", "macros": 1,
+                                 "min": {"area_um2": "12", "area_mm2": "0.000012"},
+                                 "max": {"area_um2": "12", "area_mm2": "0.000012"}}
+    assert record["readme_line"] == _AREA_LINE
+
+
+@pytest.mark.parametrize("rows, problem", [
+    ([], "no DRC record, so no measured post-layout area"),
+    ([{"verdict": "failed"}], "the latest DRC record is incomplete or not clean"),
+    ([{"artwork_violations": 1}], "the latest DRC record is incomplete or not clean"),
+    ([{"unexpected_control_rules": ["pr_bndry_ACUTE"]}], "the latest DRC record is incomplete or not clean"),
+    ([{"sha256": "c" * 64}], "the latest DRC record is for SHA-256 " + "c" * 64 + ", not {sha}"),
+    ([{}, {"verdict": "failed"}], "the latest DRC record is incomplete or not clean"),
+    ([{"sha256": "c" * 64}, {}], None),
+    ([{}, {"sha256": "c" * 64}], "the latest DRC record is for SHA-256 " + "c" * 64 + ", not {sha}"),
+])
+def test_the_last_drc_record_for_a_path_decides_what_is_measured(probe, records, area, tmp_path, rows, problem):
+    pins = _pins(tmp_path)
+    for row in rows:
+        _record(tmp_path, records, probe["gds"], pins, **row)
+    path = probe["gds"].relative_to(tmp_path).as_posix()
+    if problem is None:
+        assert path in _measured(tmp_path, area)["macros"]
+    else:
+        assert area.measurements(tmp_path) == (None, [f"{path}: {problem.format(sha=_sha(probe['gds']))}"])
+
+
+@pytest.mark.parametrize("field, value", [
+    ("pdk_commit", "b" * 40),
+    ("klayout_version", "0.30.13"),
+    ("pdk_commit", None),
+    ("klayout_version", None),
+])
+def test_a_wrong_or_missing_pin_on_the_last_drc_record_prevents_publication(
+        probe, records, area, tmp_path, monkeypatch, capsys, field, value):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    _record(tmp_path, records, gds, pins)
+    out = tmp_path / "area.json"
+    monkeypatch.setattr(area, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["measure_area.py", "--output", str(out)])
+    assert area.main() == 0
+    original = out.read_bytes()
+    capsys.readouterr()
+
+    ledger = tmp_path / records.LEDGER
+    row = json.loads(_text(ledger).splitlines()[-1])
+    if value is None:
+        del row[field]
+    else:
+        row[field] = value
+    with ledger.open("a", encoding="utf-8") as fp:
+        fp.write(json.dumps(row) + "\n")
+
+    problem = f"{path}: the latest DRC record has {field} {value!r}, expected CI pin {pins[field.upper()]!r}"
+    assert area.measurements(tmp_path) == (None, [problem])
+    assert area.main() == 1
+    assert capsys.readouterr().err.splitlines() == [problem]
+    assert out.read_bytes() == original
+
+
+def _commit(root: Path, area) -> dict:
+    """Write what ``area`` measures under ``root`` as its committed record."""
+    record = _measured(root, area)
+    (root / AREA).parent.mkdir(parents=True, exist_ok=True)
+    (root / AREA).write_text(json.dumps(record), encoding="utf-8")
+    return record
+
+
+def test_a_committed_record_that_drifts_from_the_gds_files_fails_field_by_field(probe, records, area, tmp_path):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    _record(tmp_path, records, gds, pins)
+    assert _area_problems(tmp_path, area) == [f"{AREA}: not a record ([Errno 2] No such file or directory: "
+                                              f"'{tmp_path / AREA}')"]
+    record = _commit(tmp_path, area)
+    assert _area_problems(tmp_path, area) == []
+
+    entry = record["macros"][path]
+    entry["pmndmy"]["area_um2"] = "11"
+    (tmp_path / AREA).write_text(json.dumps(record), encoding="utf-8")
+    assert _area_problems(tmp_path, area) == [f"{AREA}.macros.{path}.pmndmy.area_um2: committed '11', measured '12'"]
+
+    del record["macros"][path]
+    record["macros"]["art/ghost/build/ghost.gds"] = entry
+    (tmp_path / AREA).write_text(json.dumps(record), encoding="utf-8")
+    assert _area_problems(tmp_path, area) == [
+        f"{AREA}.macros.art/ghost/build/ghost.gds: in the committed record, not in what the GDS files measure",
+        f"{AREA}.macros.{path}: in what the GDS files measure, not in the committed record"]
+
+    (tmp_path / AREA).write_text("{not json\n", encoding="utf-8")
+    problems = _area_problems(tmp_path, area)
+    assert len(problems) == 1 and problems[0].startswith(f"{AREA}: not a record (")
+
+
+def test_the_record_follows_the_gds_bytes_even_where_no_area_moves(probe, records, area, tmp_path):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    _record(tmp_path, records, gds, pins)
+    _commit(tmp_path, area)
+    was = _sha(gds)
+    _redraw(gds, _via)
+    now = _sha(gds)
+    assert _area_problems(tmp_path, area) == [f"{path}: the latest DRC record is for SHA-256 {was}, not {now}"]
+    _record(tmp_path, records, gds, pins)
+    assert _area_problems(tmp_path, area) == [
+        f"{AREA}.macros.{path}.sha256: committed '{was}', measured '{now}'"]
+    _record(tmp_path, records, gds, pins, verdict="failed")
+    assert _area_problems(tmp_path, area) == [f"{path}: the latest DRC record is incomplete or not clean"]
+
+
+def _metal_outside(ly, top):
+    top.shapes(ly.layer(34, 0)).insert(db.Box(-100, 0, 0, 100))
+
+
+def test_a_bounding_box_larger_than_the_boundary_leaves_the_headline_alone(probe, records, area, tmp_path):
+    gds, pins = probe["gds"], _pins(tmp_path)
+    path = gds.relative_to(tmp_path).as_posix()
+    _redraw(gds, _metal_outside)
+    _record(tmp_path, records, gds, pins)
+    record = _measured(tmp_path, area)
+    assert record["macros"][path]["bbox"] == {
+        "box_dbu": [-100, 0, 4000, 3000], "size_um": ["4.1", "3"], "area_dbu2": 12300000,
+        "area_um2": "12.3", "area_mm2": "0.0000123"}
+    assert record["macros"][path]["pr_boundary"] == {"layer": [0, 0], **_WHOLE_4X3}
+    assert record["summary"]["max"] == {"area_um2": "12", "area_mm2": "0.000012"}
+    assert record["readme_line"] == _AREA_LINE
+
+
+def test_a_staircase_reports_its_keep_out_area_inside_the_reserved_area(steps, records, area):
+    root = steps["gds"].parents[3]
+    _record(root, records, steps["gds"], _pins(root))
+    record = _measured(root, area)
+    entry = record["macros"][steps["gds"].relative_to(root).as_posix()]
+    assert {name: entry[name]["area_um2"] for name in ("bbox", "pr_boundary", "pmndmy")} == {
+        "bbox": "12", "pr_boundary": "12", "pmndmy": "10"}
+    assert record["summary"]["max"] == {"area_um2": "12", "area_mm2": "0.000012"}
+
+
+def test_an_area_is_converted_exactly_from_its_database_units(probe, records, area, tmp_path):
+    def draw(ly, top):
+        top.shapes(ly.layer(*pdk.PMNDMY)).clear()
+        top.shapes(ly.layer(*pdk.PMNDMY)).insert(db.Box(0, 0, 1000, 1505))
+
+    gds = probe["gds"]
+    _redraw(gds, draw)
+    _record(tmp_path, records, gds, _pins(tmp_path))
+    pmndmy = _measured(tmp_path, area)["macros"][gds.relative_to(tmp_path).as_posix()]["pmndmy"]
+    assert pmndmy == {"layer": [152, 5], "area_dbu2": 1505000, "area_um2": "1.505", "area_mm2": "0.000001505"}
+
+
+def test_a_gds_that_is_not_one_cell_with_something_in_it_is_not_measured(probe, records, area, tmp_path):
+    _redraw(probe["gds"], lambda ly, top: ly.create_cell("other"))
+    empty = tmp_path / "art" / "empty" / "build" / f"{PREFIX}empty.gds"
+    empty.parent.mkdir(parents=True)
+    ly = db.Layout()
+    ly.dbu = pdk.DBU_UM
+    ly.create_cell(empty.stem)
+    ly.write(str(empty))
+    pins = _pins(tmp_path)
+    for gds in (probe["gds"], empty):
+        _record(tmp_path, records, gds, pins)
+    assert area.measurements(tmp_path) == (None, [
+        f"art/empty/build/{empty.stem}.gds: has nothing drawn in its top cell",
+        f"{probe['gds'].relative_to(tmp_path).as_posix()}: has top cells ['{CELL}', 'other']"])
+
+
+def test_the_script_writes_nothing_while_a_macro_has_no_measured_area(probe, area, tmp_path, monkeypatch, capsys):
+    _pins(tmp_path)
+    out = tmp_path / "area.json"
+    monkeypatch.setattr(area, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["measure_area.py", "--output", str(out)])
+    assert area.main() == 1
+    assert capsys.readouterr().err.splitlines() == [
+        f"{probe['gds'].relative_to(tmp_path).as_posix()}: no DRC record, so no measured post-layout area"]
+    assert not out.exists()

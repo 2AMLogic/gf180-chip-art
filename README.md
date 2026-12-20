@@ -15,7 +15,7 @@ from). Strategies mix freely, pixel by pixel and layer by layer.
 ## Status
 
 ```
-Area (measured, post-layout): not yet measured
+Area (measured, post-layout): 0.0196–0.09 mm² (PR-boundary area, min–max over 15 macros; layout/area.json)
 Design stage: layout-DRC-LVS-clean
 ```
 
@@ -30,6 +30,16 @@ Design stage: layout-DRC-LVS-clean
      recorded below for layout-DRC-LVS-clean. A layout with a net is
      measured only with an LVS match against its own schematic.
      Never a target, a plan, or an estimate.
+
+     What the line shows: the smallest and largest PR-boundary (0/0) area
+     over the committed macros, in mm², the die area each macro reserves.
+     It is the readme_line of layout/area.json, the record that
+     scripts/measure_area.py writes from each GDS with KLayout, binding
+     every macro to the latest DRC record for its path, which must be clean,
+     match its GDS's SHA-256 and match the CI toolchain pins. Change the
+     line only by re-running that script: tests/test_committed_macros.py
+     fails if the line, the record, the GDS files and the DRC ledger
+     disagree.
 
      Design stage: exactly one token, from this ladder, in order —
      spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
@@ -53,6 +63,16 @@ starts with `gf180_chip_art__`.
 | DeepAI | `deepai_140`, `deepai_166`, `deepai_200` | 140 × 140, 166 × 142, 200 × 200 |
 | Calibration swatch | `swatch` | 296.8 × 248.8 |
 | Corner swatch | `corner_swatch` | 176 × 176 |
+
+Every macro reserves its whole outline. Its PR boundary (0/0) is that area,
+0.0196 mm² for a 140 × 140 µm macro up to 0.09 mm² for `owl_300`, and the
+[area record](layout/area.json) holds it for each macro, bound to the clean
+DRC record for the GDS's SHA-256. On `owl_166`, `deepai_166`,
+`wafer_space_171`, `wafer_space_v2_171` and `corner_swatch` the PMNDMY
+(152/5), which keeps the flow's dummy fill out, is a staircase that leaves
+a corner open and so covers less than the boundary. That smaller figure is
+the keep-out area, not the footprint: the die still reserves the whole
+outline.
 
 All 15 passed the PDK's own KLayout runset for variant D with zero
 artwork-caused violations and zero unexpected findings on the empty control.
@@ -242,10 +262,10 @@ in this repo, and a new push to the PR starts the reviews over.
 ```
 src/gf180_chip_art/  the generator: pdk facts, patterns, legaliser, optics, builder, CLI
 art/                 artwork specs and committed macros (art/owl, art/wafer_space, art/wafer_space_v2 and art/deepai are marks: see each NOTICE)
-scripts/             PDK DRC runner and offline record check used by CI
+scripts/             PDK DRC runner, area measurement and offline record check used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks, spec table guard
-layout/              PDK DRC ledger and klt toolchain pin
+layout/              PDK DRC ledger, measured area record and klt toolchain pin
 spec/                target spec and decision records (proposed until ratified)
 WORK_LOG.md          merged PRs and closed issues, maintained by the Guide role
 WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide role
