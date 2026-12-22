@@ -7,11 +7,15 @@ toward two things: a ratified target specification whose seven rows
 ([`spec/target-spec.md`](spec/target-spec.md), T1 to T7) are each scored by
 recorded evidence, and colours that are measured rather than predicted, which
 needs the calibration swatch photographed on silicon and committed under
-`measurements/`. Until then every colour here is the optics model's
-prediction, and the block stays metal only: no vias, no nets, no front-end
-layers.
+`measurements/`. Until a colour is measured that way, it is the optics
+model's prediction.
 
-Status as of 2026-12-21, `main` @ `74710d9`. This file orders the work. It
+The block draws metal only today: no vias, no nets, no front-end layers.
+Front-end layers have their own prerequisites (see [Later](#later)), and
+whether to schedule them before silicon is an
+[open question](#open-direction-questions).
+
+Status as of 2026-12-22, `main` @ `74710d9`. This file orders the work. It
 is not evidence: the records are [`layout/pdk-drc.jsonl`](layout/pdk-drc.jsonl),
 [`layout/area.json`](layout/area.json), the build JSONs under `art/*/build/`
 and the CI workflow, and the targets are in [`spec/`](spec/README.md).
@@ -50,9 +54,9 @@ Not done:
 
 ## Now
 
-- **Keep CI honest on `main`.** The `pdk-drc` job failed on a timed-out
-  KLayout download (#45); the fix is in review in #46, which is held for the
-  operator.
+- **Keep CI honest on `main`.** The `pdk-drc` job failed on timed-out
+  KLayout downloads (#45). The download host answers again as of 2026-12-22;
+  a fix that bounds and retries the download is in review in #46.
 
 The tracker holds no other open work item. What follows is ordered from what
 the repository's own documents say comes after, and none of it has an issue
@@ -90,7 +94,6 @@ no design yet:
   specified under [Silicon rows](spec/target-spec.md#silicon-rows). No agent
   can produce it.
 - **Ratification** waits on the operator, after the reviews above.
-- **#46** waits on the operator (no-change hold).
 
 ## Not planned
 
