@@ -53,7 +53,13 @@ jobs:
           python-version: "3.12"
       - name: Install KLayout ${{ env.KLAYOUT_VERSION }}
         run: |
-          curl -sSfL -o /tmp/klayout.deb \
+          # klayout.org intermittently drops the TCP connect (curl exit 28), so
+          # retry within a bound: --max-time caps each attempt, not the whole
+          # download, and no retry starts once --retry-max-time has elapsed.
+          # Worst case 300 + 5 + 120 s; 145 s when every connect times out.
+          curl -sSfL --connect-timeout 20 --max-time 120 \
+            --retry 5 --retry-delay 5 --retry-all-errors --retry-max-time 300 \
+            -o /tmp/klayout.deb \
             "https://www.klayout.org/downloads/Ubuntu-24/klayout_${KLAYOUT_VERSION}-1_amd64.deb"
           sudo apt-get update -q
           sudo apt-get install -y -q /tmp/klayout.deb
