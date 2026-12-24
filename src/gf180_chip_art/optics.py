@@ -323,10 +323,6 @@ def dominant_wavelength(rgb) -> float:
     return float(lams[best])
 
 
-def _cmf_at(lam):
-    return cmf(np.array([lam]))[0]
-
-
 @dataclass(frozen=True)
 class Tuned:
     pitch_um: float
