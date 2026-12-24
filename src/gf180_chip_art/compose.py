@@ -68,7 +68,6 @@ def parse_pattern(spec, layer_name: str = "", design: "optics.View | None" = Non
         lvl = spec["halftone"]
         cell = spec.get("cell", 0.0)
         cell = 0.0 if isinstance(cell, dict) else float(cell)
-        off = bool(spec.get("offset", False))
         if isinstance(spec.get("cell"), dict):
             # A lattice pitch tuned like a grating: the dots then diffract the
             # same colour as the strokes they surround, instead of a stray one.
@@ -83,10 +82,10 @@ def parse_pattern(spec, layer_name: str = "", design: "optics.View | None" = Non
                               "order": t.order, "wavelength_nm": float(t.wavelength_nm),
                               "other_visible_orders": list(t.other_visible_orders)})
         if lvl in ("luma", "inverse_luma"):
-            return None, {"kind": "halftone", "source": lvl, "cell": cell, "offset": off,
+            return None, {"kind": "halftone", "source": lvl, "cell": cell,
                           "levels": int(spec.get("levels", 6)),
                           "range": tuple(spec.get("range", (0.0, 1.0)))}
-        return Halftone(float(lvl), cell, off), {}
+        return Halftone(float(lvl), cell), {}
     if "grating" in spec:
         g = spec["grating"]
         angle, duty = int(g.get("angle", 0)), float(g.get("duty", 0.5))
@@ -160,8 +159,6 @@ class ArtSpec:
         base = Path(path).parent
         views = [optics.View(**v) for v in raw.get("views", [{"mode": "brightfield"}])]
         design = next((v for v in views if v.mode == "oblique" and not v.ring), None)
-        if "design_view" in raw:
-            design = optics.View(**raw["design_view"])
         tuning: list = []
         inks = []
         for i in raw["inks"]:
@@ -269,7 +266,7 @@ def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
                 q = levels[lname][idx]
                 if q <= 0:
                     continue
-                m[lname] = Halftone(q / var["levels"], var["cell"], var["offset"])
+                m[lname] = Halftone(q / var["levels"], var["cell"])
             recipes[idx] = Recipe.of(m) if m else None
     if spec.tight_ink_crop:
         mask = np.frompyfunc(lambda x: x is not None, 1, 1)(recipes).astype(bool)
