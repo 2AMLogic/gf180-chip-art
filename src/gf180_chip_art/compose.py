@@ -82,7 +82,7 @@ def parse_pattern(spec, layer_name: str = "", design: "optics.View | None" = Non
                 notes.append({"layer": layer_name, "colour": c["colour"], "halftone_cell_um": cell,
                               "order": t.order, "wavelength_nm": float(t.wavelength_nm),
                               "other_visible_orders": list(t.other_visible_orders)})
-        if lvl in ("luma", "alpha", "inverse_luma"):
+        if lvl in ("luma", "inverse_luma"):
             return None, {"kind": "halftone", "source": lvl, "cell": cell, "offset": off,
                           "levels": int(spec.get("levels", 6)),
                           "range": tuple(spec.get("range", (0.0, 1.0)))}
@@ -154,13 +154,6 @@ class ArtSpec:
             r["cell"] = f"{base_cell}_{vname}"
             out.append(ArtSpec._from(r, path))
         return out
-
-    @staticmethod
-    def load(path: Path) -> "ArtSpec":
-        specs = ArtSpec.load_all(path)
-        if len(specs) != 1:
-            raise ValueError(f"{path} has {len(specs)} variants; use load_all")
-        return specs[0]
 
     @staticmethod
     def _from(raw: dict, path: Path) -> "ArtSpec":
@@ -264,7 +257,7 @@ def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
         # Per-pixel parameters: quantise, then build one recipe per level.
         levels = {}
         for lname, var in ink.varying.items():
-            src = luma if var["source"] in ("luma", "inverse_luma") else np.ones_like(luma)
+            src = luma
             if var["source"] == "inverse_luma":
                 src = 1.0 - src
             lo, hi = var["range"]
