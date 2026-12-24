@@ -72,7 +72,6 @@ class Halftone(Pattern):
 
     level: float
     cell_um: float = 0.0  # 0 = the smallest legal cell for the layer
-    offset: bool = False  # shift alternate rows by half a cell (hex-like)
 
     def _cell(self, lay):
         if self.cell_um:
@@ -116,10 +115,9 @@ class Halftone(Pattern):
         j0, j1 = box.bottom // cell - 1, box.top // cell + 1
         inset = ((cell - size) // 2) // pdk.GRID_DBU * pdk.GRID_DBU
         for j in range(j0, j1 + 1):
-            shift = (cell // 2) // pdk.GRID_DBU * pdk.GRID_DBU if (self.offset and j % 2) else 0
             y = j * cell + inset
             for i in range(i0, i1 + 1):
-                x = i * cell + inset + shift
+                x = i * cell + inset
                 lattice.insert(db.Box(x, y, x + size, y + size))
         if mode == "dots":
             # Whole dots only: a dot cut by the region edge would be a sliver.
