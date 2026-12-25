@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-20T06:44:46Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T21:20:26Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -60,11 +60,12 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#40**: Measure post-layout GDS area across all 15 DRC-clean macros and bind README Area status to committed record *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#55**: Remove the unused per-pixel 'auto' ink mode *(hermit)* *(held)*
+- **#59**: Remove the unread klt pin file layout/toolchain.json, which describes a check nothing performs *(hermit)* *(held)*
 
 ## Epics
 
@@ -82,7 +83,7 @@ _None._
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
-| Architect / Hermit proposals | 0 |
+| Curated | 0 |
+| Architect / Hermit proposals | 2 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
