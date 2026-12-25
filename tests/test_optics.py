@@ -46,6 +46,45 @@ def test_reflectance_physical():
         assert (r >= 0).all() and (r <= 1).all()
 
 
+def _airy(films, ns, wl):
+    """Airy recursion, independent of the transfer matrix in ``optics``.
+
+    It uses the opposite time convention, so absorbing indices are ``n + ik``
+    here. ``films`` is (index_fn, thickness_nm), top first; ``ns`` is the
+    substrate index at each ``wl``."""
+    indices = [np.ones_like(wl)] + [nfn(wl) for nfn, _ in films] + [ns]
+
+    def fresnel(a, b):
+        return (a - b) / (a + b)
+
+    r = fresnel(indices[-2], indices[-1])
+    for i in range(len(films), 0, -1):  # from the deepest film upwards
+        phase = np.exp(4j * np.pi * indices[i] * films[i - 1][1] / wl)
+        top = fresnel(indices[i - 1], indices[i])
+        r = (top + r * phase) / (1 + top * r * phase)
+    return np.abs(r) ** 2
+
+
+@pytest.mark.parametrize("top", [None, "Metal1", "Metal2", "Metal3", "Metal4", "Metal5"])
+def test_reflectance_matches_airy_recursion(top):
+    films, substrate = optics.Stack().surface_films(top)
+    tabulated = optics.MATERIALS[substrate](optics.WL)
+    # Take n and |k| only, so the sign under test does not leak into the check.
+    n, k = tabulated.real, np.abs(tabulated.imag)
+    got = optics.reflectance(films, substrate)
+    np.testing.assert_allclose(got, _airy(films, n + 1j * k, optics.WL), rtol=0, atol=1e-9)
+    # Negative control: the other substrate sign is visibly a different answer.
+    assert np.abs(got - _airy(films, n - 1j * k, optics.WL)).max() > 0.01
+
+
+def test_reflectance_quarter_wave_film(monkeypatch):
+    n_film, n_sub, wl = 1.38, 2.25, np.array([550.0])
+    monkeypatch.setitem(optics.MATERIALS, "lossless", lambda w: np.full_like(w, n_sub, dtype=complex))
+    films = [(lambda w: np.full_like(w, n_film), 550.0 / (4 * n_film))]
+    expected = ((n_sub - n_film**2) / (n_sub + n_film**2)) ** 2
+    assert optics.reflectance(films, "lossless", wl)[0] == pytest.approx(expected, abs=1e-12)
+
+
 def test_dominant_wavelength_orders_a_rainbow():
     hexes = ["4000ff", "0060ff", "00c8ff", "00ffa0", "60ff00", "ffe000", "ff8000", "ff1000"]
     lams = [optics.dominant_wavelength(np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)]) / 255)

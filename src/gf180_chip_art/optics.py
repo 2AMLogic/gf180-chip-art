@@ -120,7 +120,7 @@ _SI = np.array([[380, 6.71, 1.01], [420, 4.93, 0.17], [460, 4.62, 0.11], [500, 4
 
 
 def _tab(t, wl):
-    return np.interp(wl, t[:, 0], t[:, 1]) + 1j * np.interp(wl, t[:, 0], t[:, 2])
+    return np.interp(wl, t[:, 0], t[:, 1]) - 1j * np.interp(wl, t[:, 0], t[:, 2])
 
 
 MATERIALS = {"Al": lambda wl: _tab(_AL, wl), "Si": lambda wl: _tab(_SI, wl)}
@@ -129,7 +129,11 @@ MATERIALS = {"Al": lambda wl: _tab(_AL, wl), "Si": lambda wl: _tab(_SI, wl)}
 def reflectance(films, substrate, wl=WL):
     """Normal-incidence reflectance of air / films... / substrate.
 
-    ``films`` is a list of (index_fn, thickness_nm), top first."""
+    ``films`` is a list of (index_fn, thickness_nm), top first.
+
+    Complex indices are written ``n - ik`` (``k >= 0`` absorbs), here and in
+    ``MATERIALS``: the sign that goes with the ``+1j`` terms of the layer
+    matrix below. ``n + ik`` would give the wrong reflection phase."""
     n0 = np.ones_like(wl, dtype=complex)
     ns = MATERIALS[substrate](wl)
     m11 = np.ones_like(wl, dtype=complex)
