@@ -10,6 +10,28 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #60**: fix(optics): correct the substrate absorption sign in the bright-field reflectance model
+- **PR #57**: refactor: remove dead _drop_small and leftover import indirection
+- **PR #58**: ci: catch uncommitted and orphaned macros in the rebuild check
+- **Issue #53** (closed): Fix the substrate absorption sign in the bright-field reflectance model and test it independently
+- **Issue #56** (closed): Remove the dead _drop_small helper and leftover import indirection in the generator
+- **Issue #54** (closed): Make the macro rebuild check in CI catch uncommitted and orphaned macros
+
+### 2026-12-24
+
+- **PR #52**: refactor: remove the unused halftone offset option and design_view override
+- **PR #50**: fix: remove dead helpers and the non-functional alpha halftone source
+- **Issue #51** (closed): Remove the unused halftone 'offset' option and 'design_view' spec override
+- **Issue #49** (closed): Remove dead helpers and the non-functional 'alpha' halftone source
+
+### 2026-12-22
+
+- **PR #46**: fix: bound and retry the KLayout download in the pdk-drc CI job
+- **PR #47**: docs: write the roadmap
+- **Issue #45** (closed): CI flake: KLayout download timed out in pdk-drc
+
 ### 2026-12-20
 
 - **PR #42**: feat: record measured post-layout area per macro and cite it in README
