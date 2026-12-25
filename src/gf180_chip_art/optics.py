@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import pdk
+from .patterns import Grating, Halftone, Posts
 
 WL = np.arange(380.0, 781.0, 5.0)  # nm
 
@@ -216,8 +217,6 @@ def _visible_fractions(recipe):
     """Area fraction whose topmost reflector is each layer (None = field),
     treating layer coverages as independent."""
     layers = recipe.layers()
-    from .patterns import Grating
-
     remaining = 1.0
     out = []
     for name in ORDER:
@@ -227,12 +226,12 @@ def _visible_fractions(recipe):
         out.append((name, remaining * c, layers[name]))
         remaining *= 1.0 - c
     out.append((None, remaining, None))
-    return out, Grating
+    return out
 
 
 def recipe_spectrum(recipe, view: View, stack: Stack):
     """Spectrum (reflectance into the camera) for a recipe."""
-    fractions, Grating = _visible_fractions(recipe)
+    fractions = _visible_fractions(recipe)
     total = np.zeros_like(WL)
     for top, frac, pat in fractions:
         if frac <= 0:
@@ -245,13 +244,11 @@ def recipe_spectrum(recipe, view: View, stack: Stack):
                 spec = spec * np.where(WL < p * 1000.0, 0.6, 1.0)
             total += frac * spec
         else:
-            total += frac * _oblique(top, pat, view, stack)
+            total += frac * _oblique(top, pat, view)
     return total
 
 
-def _oblique(top, pat, view, stack):
-    from .patterns import Grating, Posts, Halftone
-
+def _oblique(top, pat, view):
     if pat is None or top is None:
         return np.zeros_like(WL)  # specular goes past the camera
     lay = pdk.layer(top)

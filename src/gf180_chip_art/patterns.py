@@ -28,11 +28,6 @@ import klayout.db as db
 from . import pdk
 
 
-def _drop_small(region: db.Region, min_area_um2: float) -> db.Region:
-    min_area = int(math.ceil(min_area_um2 / (pdk.DBU_UM**2)))
-    return region.with_area(min_area, None, False)
-
-
 class Pattern:
     """Base class. Subclasses are frozen dataclasses so they hash: the
     legalizer groups pixels by (layer, pattern)."""
