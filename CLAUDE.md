@@ -35,8 +35,9 @@ wafer.space template's own logo, so a die integrates it as a pinned macro.
   photo is committed under `measurements/` with the view it was taken in.
 - **Committed macros are reproducible.** After changing the generator, run
   `chip-art build` for every spec and `chip-art swatch`, and commit the
-  outputs: CI rebuilds them and fails on any byte difference in GDS, LEF,
-  Verilog or Liberty.
+  outputs: CI runs `scripts/check_committed_macros.py`, which rebuilds them
+  and fails on any byte difference in GDS, LEF, Verilog or Liberty, and on a
+  macro that is produced but not committed or committed but not produced.
 - **Mind the licence split.** Everything is Apache-2.0 except the marks:
   `art/owl/` (Two AM Logic), `art/wafer_space/` and `art/wafer_space_v2/`
   (wafer.space's logo, derived from the template's Apache-2.0 image) and

@@ -211,8 +211,10 @@ per recipe.
 pip install -e '.[test]'
 chip-art build art/owl/owl.yaml     # -> art/owl/build/
 chip-art swatch -o art/swatch/build
+chip-art corner-swatch -o art/corner_swatch/build
 chip-art catalogue                  # every recipe the swatch measures
 pytest -q
+python3 scripts/check_committed_macros.py  # committed macros == what the specs make
 ```
 
 A spec is a short YAML file: see the docstring of `compose.py` and
