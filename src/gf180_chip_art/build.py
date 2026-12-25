@@ -18,6 +18,7 @@ from PIL import Image
 
 from . import optics, pdk
 from .legalize import legalize
+from .patterns import Recipe
 
 
 def corner_bevel_boxes(size_um: tuple[float, float], bevel: dict) -> list[tuple[float, float, float, float]]:
@@ -148,13 +149,7 @@ def preview(recipes: np.ndarray, view: optics.View, stack: optics.Stack,
     return img, gain
 
 
-def _empty():
-    from .patterns import Recipe
-
-    return Recipe.of({})
-
-
-_EMPTY = _empty()
+_EMPTY = Recipe.of({})
 
 
 def build(recipes: np.ndarray, cell: str, pixel_um: float, margin_um: float,

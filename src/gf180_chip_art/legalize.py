@@ -224,7 +224,7 @@ def break_kisses(m):
 
 
 def _rank(pat, lay):
-    from .patterns import Grating, Halftone, Posts
+    from .patterns import Grating, Halftone
 
     if isinstance(pat, Solid):
         return (0, 0.0)
