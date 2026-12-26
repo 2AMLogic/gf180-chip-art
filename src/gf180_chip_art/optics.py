@@ -286,14 +286,6 @@ def _oblique(top, pat, view):
     return out
 
 
-def recipe_rgb(recipe, view: View | None = None, stack: Stack | None = None):
-    view = view or View()
-    stack = stack or Stack()
-    gain = 1.0 if view.mode == "brightfield" else 4.0
-    return xyz_to_srgb(spectrum_to_xyz(recipe_spectrum(recipe, view, stack)),
-                       exposure=view.exposure * gain)
-
-
 # -- grating design ----------------------------------------------------------
 def dominant_wavelength(rgb) -> float:
     """Dominant wavelength (nm) of an sRGB colour: where the ray from the

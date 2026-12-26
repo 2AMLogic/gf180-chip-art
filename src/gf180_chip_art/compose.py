@@ -6,16 +6,9 @@ whose ``match`` colour is nearest (CIE Lab), and the ink says what every
 layer does there. Inks are where strategies mix: one ink can put a grating on
 Metal5 over a solid Metal2 tone, its neighbour a halftone glow on Metal4.
 
-Two kinds of ink go further than one fixed recipe:
-
-* A pattern parameter can follow the pixel. ``halftone: luma`` sets each
-  pixel's coverage from its lightness, quantised to ``levels`` steps, which
-  turns soft edges such as a neon glow into a dot gradient.
-* ``auto: {...}`` picks, for every pixel separately, whichever recipe from a
-  catalogue the optics model predicts will look closest to that pixel's
-  colour under a given view. This is per-pixel strategy selection: one
-  region can mix interference tones, halftones and gratings as the image
-  demands.
+A pattern parameter can also follow the pixel: ``halftone: luma`` sets each
+pixel's coverage from its lightness, quantised to ``levels`` steps, which
+turns soft edges such as a neon glow into a dot gradient.
 
 Example::
 
@@ -113,7 +106,6 @@ class Ink:
     match: list[np.ndarray]
     fixed: dict[str, Pattern] = field(default_factory=dict)
     varying: dict[str, dict] = field(default_factory=dict)
-    auto: dict | None = None
 
 
 @dataclass
@@ -164,7 +156,8 @@ class ArtSpec:
         for i in raw["inks"]:
             ink = Ink(i["name"], [_hex(c) for c in i.get("match", [])])
             if "auto" in i:
-                ink.auto = i["auto"] or {}
+                raise ValueError(f"ink {i['name']!r}: the auto ink mode was removed; "
+                                 "give the ink layers instead")
             for lname, pspec in (i.get("layers") or {}).items():
                 pdk.layer(lname)
                 pat, var = parse_pattern(pspec, lname, design, tuning)
@@ -216,13 +209,6 @@ def load_pixels(spec: ArtSpec) -> np.ndarray:
     return np.asarray(im, dtype=float) / 255.0
 
 
-def default_catalogue() -> list[Recipe]:
-    """Every recipe the swatch measures; ``auto`` inks choose among these."""
-    from .swatch import catalogue
-
-    return [r for _, r in catalogue()]
-
-
 def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
     """-> (recipes: object array HxW, ink index HxW, pixels)."""
     px = load_pixels(spec) if pixels is None else pixels
@@ -239,13 +225,9 @@ def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
             which[closer] = k
     luma = px @ np.array([0.2126, 0.7152, 0.0722])
     recipes = np.empty((h, w), dtype=object)
-    stack = optics.Stack(passivation=spec.passivation)
     for k, ink in enumerate(spec.inks):
         sel = which == k
         if not sel.any():
-            continue
-        if ink.auto is not None:
-            _auto(ink, px, sel, recipes, stack)
             continue
         if not ink.varying:
             rec = Recipe.of(ink.fixed) if ink.fixed else None
@@ -278,20 +260,3 @@ def compose(spec: ArtSpec, pixels: np.ndarray | None = None):
             which = which[y0:y1, x0:x1]
             px = px[y0:y1, x0:x1]
     return recipes, which, px
-
-
-def _auto(ink, px, sel, recipes, stack):
-    view = optics.View(**ink.auto.get("view", {}))
-    cat = default_catalogue()
-    allow = ink.auto.get("layers")
-    if allow:
-        cat = [r for r in cat if set(r.layers()) <= set(allow)]
-    cols = np.array([optics.recipe_rgb(r, view, stack) for r in cat])
-    cat_lab = optics.srgb_to_lab(cols)
-    want = optics.srgb_to_lab(px[sel])
-    d = np.linalg.norm(want[:, None, :] - cat_lab[None, :, :], axis=-1)
-    pick = d.argmin(axis=1)
-    out = np.empty(len(pick), dtype=object)
-    for i, p in enumerate(pick):
-        out[i] = cat[p]
-    recipes[sel] = out
