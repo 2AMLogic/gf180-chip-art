@@ -2,6 +2,7 @@
 ``--summary`` rows, without the ``klayout`` CLI, the ``klayout`` package or a
 PDK: a ledger is JSON Lines and the comparison is pure."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -149,6 +150,17 @@ def test_check_live_fails_when_there_is_no_live_record_to_compare(records, tmp_p
         live.write_text("", encoding="utf-8")
     assert records.check_live(ledger, live) == 1
     assert capsys.readouterr().err == f"{live}: no live DRC records to compare\n"
+
+
+def test_macro_inputs_names_each_committed_gds_by_its_relative_path_and_bytes(records, tmp_path):
+    names = ["art/owl/build/b.gds", "art/owl/build/a.gds", "art/deepai/build/c.gds"]
+    others = ["art/owl/build/a.json", "art/owl/a.gds", "art/owl/build/deep/d.gds"]
+    for name in names + others:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(name.encode())
+    assert list(records.macro_inputs(tmp_path)) == [
+        (tmp_path / name, name, hashlib.sha256(name.encode()).hexdigest()) for name in sorted(names)]
+    assert list(records.macro_inputs(tmp_path / "nowhere")) == []
 
 
 def test_cli_without_flags_still_checks_the_ledger_offline():

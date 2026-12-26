@@ -28,7 +28,6 @@ disagree.
 """
 
 import argparse
-import hashlib
 import json
 import sys
 from decimal import Decimal
@@ -128,9 +127,7 @@ def measurements(root: Path) -> tuple[dict | None, list[str]]:
         return None, [f"{ledger}: a line is not a record"]
     pins = check_drc_records.ci_pins(root)
     macros, problems = {}, []
-    for gds in sorted(root.glob("art/*/build/*.gds")):
-        path = gds.relative_to(root).as_posix()
-        digest = hashlib.sha256(gds.read_bytes()).hexdigest()
+    for gds, path, digest in check_drc_records.macro_inputs(root):
         row = latest.get(path)
         if row is None:
             problems.append(f"{path}: no DRC record, so no measured post-layout area")
