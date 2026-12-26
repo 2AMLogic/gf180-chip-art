@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import yaml
@@ -61,6 +62,14 @@ def ci_pins(root: Path) -> dict[str, str]:
     return {"pdk_commit": env["PDK_COMMIT"], "klayout_version": env["KLAYOUT_VERSION"]}
 
 
+def macro_inputs(root: Path) -> Iterator[tuple[Path, str, str]]:
+    """Each committed macro's GDS under ``root``, in sorted order: the file, the
+    repository-relative POSIX path a record names it by, and the SHA-256 of its
+    bytes, hashed as each is reached."""
+    for gds in sorted(root.glob("art/*/build/*.gds")):
+        yield gds, gds.relative_to(root).as_posix(), hashlib.sha256(gds.read_bytes()).hexdigest()
+
+
 def check_records(root: Path) -> int:
     pins = ci_pins(root)
     latest = load_ledger(root / LEDGER)
@@ -68,9 +77,7 @@ def check_records(root: Path) -> int:
         return 1
 
     failed = False
-    for gds in sorted(root.glob("art/*/build/*.gds")):
-        path = gds.relative_to(root).as_posix()
-        digest = hashlib.sha256(gds.read_bytes()).hexdigest()
+    for _, path, digest in macro_inputs(root):
         row = latest.get((path, digest, pins["pdk_commit"], pins["klayout_version"]))
         if row is None:
             print(f"{path}: missing DRC record for SHA-256 {digest} and the CI pins", file=sys.stderr)
