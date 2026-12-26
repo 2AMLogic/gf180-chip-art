@@ -140,9 +140,6 @@ image ──► inks (nearest colour, CIE Lab) ──► a recipe per pixel
   `m·λ = p·sin θ·|cos(φ − ψ)|` for the spec's design view. It picks the
   lowest order the layer can draw and reports any other order that would
   also land in the visible band.
-- **`auto` inks** choose, for every pixel separately, whichever catalogue
-  recipe the model predicts is closest to that pixel's colour under a given
-  view.
 
 ## The owl
 
