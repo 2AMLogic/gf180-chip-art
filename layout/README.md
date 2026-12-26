@@ -7,6 +7,11 @@ commit, KLayout executable version, raw per-rule counts for the artwork and
 empty control, and the verdict. The nine whole-die rules appear in both sets
 of counts, including explicit zeros.
 
+On 2026-12-07, `klt drc --deck gf180mcu` (curated) was verified clean on
+`art/owl` and `art/swatch` at klayout-tools commit `7ccd8687` with klayout
+0.30.14; it is a local check only, and the PDK's own runset runs in CI through
+[`scripts/pdk_drc.py`](../scripts/pdk_drc.py), not through klt.
+
 From the repository root, verify the current GDS files against the toolchain
 pins in [the CI workflow](../.github/workflows/ci.yml). This uses Python and
 PyYAML and runs offline.

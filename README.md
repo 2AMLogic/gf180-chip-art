@@ -267,7 +267,7 @@ art/                 artwork specs and committed macros (art/owl, art/wafer_spac
 scripts/             PDK DRC runner, area measurement and offline record check used by CI
 tools/               (pointer only: the generator is in src/)
 tests/               legality stress tests, optics, PDK fact checks, spec table guard
-layout/              PDK DRC ledger, measured area record and klt toolchain pin
+layout/              PDK DRC ledger and measured area record
 spec/                target spec and decision records (proposed until ratified)
 WORK_LOG.md          merged PRs and closed issues, maintained by the Guide role
 WORK_PLAN.md         backlog snapshot from label state, maintained by the Guide role
